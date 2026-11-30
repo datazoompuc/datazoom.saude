@@ -5,7 +5,7 @@
 \name{datazoom.saude-package}
 \alias{datazoom.saude}
 \alias{datazoom.saude-package}
-\title{datazoom.saude: Download Brazilian Health Data from DATASUS}
+\title{datazoom.saude: Download Brazilian Public Health Microdata from DATASUS}
 \description{
 Functions to download, clean, and standardize Brazilian public health microdata from DATASUS.
 }
@@ -21,17 +21,19 @@ mid-transfer. All FTP loaders automatically retry each file download up to
 \seealso{
 Useful links:
 \itemize{
+  \item \url{https://datazoom.com.br/datazoom.saude/}
+  \item \url{https://github.com/datazoompuc/datazoom.saude}
   \item \url{https://datazoom.com.br/en/dz_saude/}
   \item Report bugs at \url{https://github.com/datazoompuc/datazoom.saude/issues}
 }
 
 }
 \author{
-\strong{Maintainer}: Laura Tavares Regadas \email{lauratregadas@gmail.com}
+\strong{Maintainer}: Laura Tavares Regadas \email{lauratregadas@gmail.com} (\href{https://orcid.org/0009-0002-8107-1806}{ORCID})
 
 Authors:
 \itemize{
-  \item Laura Tavares Regadas \email{lauratregadas@gmail.com}
+  \item Laura Tavares Regadas \email{lauratregadas@gmail.com} (\href{https://orcid.org/0009-0002-8107-1806}{ORCID})
   \item Luana Laport Santos \email{luanalaportsantos@icloud.com}
   \item Vanndher Amós B. A. de Souza \email{vanndheramos@gmail.com}
 }
@@ -39,7 +41,7 @@ Authors:
 Other contributors:
 \itemize{
   \item João Paulo dos Santos P. Barbosa \email{joao.3158129@gmail.com} [contributor]
-  \item DataZoom (PUC-Rio) \email{datazoom@econ.puc-rio.br} [funder]
+  \item DataZoom (PUC-Rio) \email{datazoom@econ.puc-rio.br} (\href{https://ror.org/01dg47b60}{ROR}) [funder]
   \item Daniela Petruzalek \email{daniela.petruzalek@gmail.com} [contributor]
   \item Mark Adler [contributor]
   \item Antonio Pedro Rodrigues Bergallo (\href{https://orcid.org/0009-0004-6132-3070}{ORCID}) [contributor]

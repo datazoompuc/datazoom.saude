@@ -1,5 +1,8 @@
 # datazoom.saude (development version)
 
+* The help page of `load_outpatient_procedures()` now describes each dataset correctly. The previous descriptions did not match the datasets and listed names the function does not accept (`"chemotherapy"`, `"radiotherapy"` and `"post_bariatric_surgery_follow_up"`).
+* Documentation fixes: `load_hospital_beds()` with `raw_data = TRUE` returns one combined tibble, not a list; `time_period` accepts numbers; the `states = "all"` default is stated in every loader.
+* The outpatient procedures vignette now gives the periods actually available on the DATASUS FTP server: `ambulatory_production` starts in 2008, `nephrology` ends in Oct/2014, `home_care` ends in Oct/2018, and `bariatric_surgery` and `bariatric_surgery_follow_up` (both multiprofessional follow-up after bariatric surgery) cover only some states.
 * Replaced headless Chrome (`chromote`) web scraping in `load_vaccines()` with direct, fast HTTP requests using `curl`. Removed external Google Chrome requirement, eliminated 70 seconds of fixed sleeps and download timeouts, and expanded automated ingestion coverage through 2023.
 * Download URLs now live in a CSV manifest (`inst/extdata/manifest/v1/datasets_link.csv`) instead of being hardcoded. At runtime the package reads the latest copy from GitHub, so a fixed link reaches users without a new CRAN release, and falls back silently to the copy shipped with the package when offline. Set `options(datazoom.saude.use_remote_manifest = FALSE)` to always use the packaged copy.
 * Corrected and gap-aware available year ranges across DATASUS datasets to reflect actual upstream FTP holdings:

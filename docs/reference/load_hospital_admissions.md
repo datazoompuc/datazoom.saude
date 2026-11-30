@@ -33,9 +33,9 @@ load_hospital_admissions(
 - states:
 
   A string or vector of strings indicating the Brazilian state(s) for
-  which the data should be downloaded. Use `"all"` to download data for
-  the entire country. For specific states, use abbreviations like
-  `"SP"`, `"RJ"`, or `c("SP", "RJ")`.
+  which the data should be downloaded. Use `"all"` (default) to download
+  data for the entire country. For specific states, use abbreviations
+  like `"SP"`, `"RJ"`, or `c("SP", "RJ")`.
 
 - raw_data:
 

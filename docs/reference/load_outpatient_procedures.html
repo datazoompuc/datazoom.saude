@@ -74,8 +74,8 @@ It contains records of outpatient medical procedures performed throughout the co
 
 
 <dl><dt id="arg-dataset">dataset<a class="anchor" aria-label="anchor" href="#arg-dataset"></a></dt>
-<dd><p>A string indicating the type of 'SIASUS' dataset to download. Accepted values include:
-<code>"bariatric_surgery"</code>, <code>"diverse_reports"</code>, <code>"medicines"</code>, <code>"nephrology"</code>, <code>"ambulatory_production"</code>, <code>"psychosocial"</code>, <code>"bariatric_surgery_follow_up"</code>, <code>"fistula_confection"</code>, <code>"dialytic_treatment"</code>, <code>"home_care"</code>.
+<dd><p>A string indicating the type of 'SIASUS' dataset to download. Accepted values:
+<code>"ambulatory_production"</code>, <code>"diverse_reports"</code>, <code>"medicines"</code>, <code>"nephrology"</code>, <code>"dialytic_treatment"</code>, <code>"fistula_confection"</code>, <code>"bariatric_surgery"</code>, <code>"bariatric_surgery_follow_up"</code>, <code>"psychosocial"</code>, <code>"home_care"</code>.
 See the 'Details' section for descriptions.</p></dd>
 
 
@@ -86,7 +86,7 @@ For example, <code>2020</code> or <code>2015:2020</code>.</p></dd>
 
 <dt id="arg-states">states<a class="anchor" aria-label="anchor" href="#arg-states"></a></dt>
 <dd><p>A string or vector of strings indicating the Brazilian state(s) for which the data should be downloaded.
-Use <code>"all"</code> to download data for the entire country. For specific states, use abbreviations like <code>"SP"</code>, <code>"RJ"</code>, or <code>c("SP", "RJ")</code>.</p></dd>
+Use <code>"all"</code> (default) to download data for the entire country. For specific states, use abbreviations like <code>"SP"</code>, <code>"RJ"</code>, or <code>c("SP", "RJ")</code>.</p></dd>
 
 
 <dt id="arg-raw-data">raw_data<a class="anchor" aria-label="anchor" href="#arg-raw-data"></a></dt>
@@ -104,53 +104,57 @@ returns a cleaned and standardized version of the dataset.</p></dd>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>SIASUS provides multiple datasets that cover different aspects of outpatient care in Brazil:</p>
-<dl><dt>bariatric_surgery_follow_up</dt>
-<dd><p>General preventive and primary care procedures, such as check-ups and vaccinations.</p></dd>
+    <p>Each dataset corresponds to one type of SIASUS file, identified by the prefix
+of the file name on the DATASUS FTP server (shown in parentheses). Most of them
+are APAC records (Autorização de Procedimento Ambulatorial, the authorization
+required for high-complexity and high-cost outpatient procedures). <code>"psychosocial"</code>
+and <code>"home_care"</code> are RAAS records (Registro das Ações Ambulatoriais de Saúde).</p>
+<dl><dt>ambulatory_production</dt>
+<dd><p>Outpatient production (PA): the broadest SIASUS file, with the outpatient
+procedures billed to SUS by each health establishment. Available from 2008.</p></dd>
 
 
 <dt>diverse_reports</dt>
-<dd><p>Outpatient dental procedures including extractions, restorations, and preventive services.</p></dd>
+<dd><p>APAC for miscellaneous reports (AD): high-complexity procedures that do not
+have a dedicated APAC file.</p></dd>
 
 
 <dt>medicines</dt>
-<dd><p>Higher complexity procedures including specialized consultations and diagnostic exams.</p></dd>
+<dd><p>APAC for medicines (AM): dispensing of high-cost medicines from the
+specialized pharmaceutical care program.</p></dd>
 
 
 <dt>nephrology</dt>
-<dd><p>Procedures related to early-life screening tests, including metabolic and sensory testing.</p></dd>
-
-
-<dt>chemotherapy</dt>
-<dd><p>Outpatient procedures provided through structured home care programs.</p></dd>
-
-
-<dt>radiotherapy</dt>
-<dd><p>Procedures focused on physical, cognitive, and functional rehabilitation.</p></dd>
-
-
-<dt>ambulatory_production</dt>
-<dd><p>High-cost procedures that require prior authorization, such as cancer treatment or dialysis.</p></dd>
-
-
-<dt>psychosocial</dt>
-<dd><p>Aggregated or simplified records of outpatient procedures with limited detail.</p></dd>
-
-
-<dt>post_bariatric_surgery_follow_up</dt>
-<dd><p>Records from specialized dental centers providing oral health care.</p></dd>
-
-
-<dt>fistula_confection</dt>
-<dd><p>Data on medication dispensing and pharmaceutical consultations.</p></dd>
+<dd><p>APAC for nephrology (AN): renal replacement therapy and related procedures.</p></dd>
 
 
 <dt>dialytic_treatment</dt>
-<dd><p>Procedures related to therapies such as chemotherapy and radiotherapy.</p></dd>
+<dd><p>APAC for dialysis treatment (ATD).</p></dd>
+
+
+<dt>fistula_confection</dt>
+<dd><p>APAC for arteriovenous fistula creation (ACF), the vascular access used
+for hemodialysis.</p></dd>
+
+
+<dt>bariatric_surgery</dt>
+<dd><p>APAC for multiprofessional follow-up after bariatric surgery (AB), in the
+original file layout. Only some states have files.</p></dd>
+
+
+<dt>bariatric_surgery_follow_up</dt>
+<dd><p>APAC for multiprofessional follow-up after bariatric surgery (ABO), in a
+newer file layout with more variables. Only some states have files.</p></dd>
+
+
+<dt>psychosocial</dt>
+<dd><p>RAAS for psychosocial care (PS), mainly services provided by the
+Psychosocial Care Centers (CAPS).</p></dd>
 
 
 <dt>home_care</dt>
-<dd><p>Home-based specialized care such as oxygen therapy and related services.</p></dd>
+<dd><p>RAAS for home care (SAD), provided by the home care services of SUS.
+DATASUS stopped publishing these files in 2018.</p></dd>
 
 
 </dl></div>
