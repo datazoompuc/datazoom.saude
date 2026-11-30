@@ -2,6 +2,23 @@
 
 ## datazoom.saude (development version)
 
+- The help page of
+  [`load_outpatient_procedures()`](https://datazoom.com.br/datazoom.saude/reference/load_outpatient_procedures.md)
+  now describes each dataset correctly. The previous descriptions did
+  not match the datasets and listed names the function does not accept
+  (`"chemotherapy"`, `"radiotherapy"` and
+  `"post_bariatric_surgery_follow_up"`).
+- Documentation fixes:
+  [`load_hospital_beds()`](https://datazoom.com.br/datazoom.saude/reference/load_hospital_beds.md)
+  with `raw_data = TRUE` returns one combined tibble, not a list;
+  `time_period` accepts numbers; the `states = "all"` default is stated
+  in every loader.
+- The outpatient procedures vignette now gives the periods actually
+  available on the DATASUS FTP server: `ambulatory_production` starts in
+  2008, `nephrology` ends in Oct/2014, `home_care` ends in Oct/2018, and
+  `bariatric_surgery` and `bariatric_surgery_follow_up` (both
+  multiprofessional follow-up after bariatric surgery) cover only some
+  states.
 - Replaced headless Chrome (`chromote`) web scraping in
   [`load_vaccines()`](https://datazoom.com.br/datazoom.saude/reference/load_vaccines.md)
   with direct, fast HTTP requests using `curl`. Removed external Google

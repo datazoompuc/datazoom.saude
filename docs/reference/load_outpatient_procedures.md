@@ -22,11 +22,11 @@ load_outpatient_procedures(
 - dataset:
 
   A string indicating the type of 'SIASUS' dataset to download. Accepted
-  values include: `"bariatric_surgery"`, `"diverse_reports"`,
-  `"medicines"`, `"nephrology"`, `"ambulatory_production"`,
-  `"psychosocial"`, `"bariatric_surgery_follow_up"`,
-  `"fistula_confection"`, `"dialytic_treatment"`, `"home_care"`. See the
-  'Details' section for descriptions.
+  values: `"ambulatory_production"`, `"diverse_reports"`, `"medicines"`,
+  `"nephrology"`, `"dialytic_treatment"`, `"fistula_confection"`,
+  `"bariatric_surgery"`, `"bariatric_surgery_follow_up"`,
+  `"psychosocial"`, `"home_care"`. See the 'Details' section for
+  descriptions.
 
 - time_period:
 
@@ -36,9 +36,9 @@ load_outpatient_procedures(
 - states:
 
   A string or vector of strings indicating the Brazilian state(s) for
-  which the data should be downloaded. Use `"all"` to download data for
-  the entire country. For specific states, use abbreviations like
-  `"SP"`, `"RJ"`, or `c("SP", "RJ")`.
+  which the data should be downloaded. Use `"all"` (default) to download
+  data for the entire country. For specific states, use abbreviations
+  like `"SP"`, `"RJ"`, or `c("SP", "RJ")`.
 
 - raw_data:
 
@@ -58,64 +58,62 @@ specified period and states.
 
 ## Details
 
-SIASUS provides multiple datasets that cover different aspects of
-outpatient care in Brazil:
-
-- bariatric_surgery_follow_up:
-
-  General preventive and primary care procedures, such as check-ups and
-  vaccinations.
-
-- diverse_reports:
-
-  Outpatient dental procedures including extractions, restorations, and
-  preventive services.
-
-- medicines:
-
-  Higher complexity procedures including specialized consultations and
-  diagnostic exams.
-
-- nephrology:
-
-  Procedures related to early-life screening tests, including metabolic
-  and sensory testing.
-
-- chemotherapy:
-
-  Outpatient procedures provided through structured home care programs.
-
-- radiotherapy:
-
-  Procedures focused on physical, cognitive, and functional
-  rehabilitation.
+Each dataset corresponds to one type of SIASUS file, identified by the
+prefix of the file name on the DATASUS FTP server (shown in
+parentheses). Most of them are APAC records (Autorização de Procedimento
+Ambulatorial, the authorization required for high-complexity and
+high-cost outpatient procedures). `"psychosocial"` and `"home_care"` are
+RAAS records (Registro das Ações Ambulatoriais de Saúde).
 
 - ambulatory_production:
 
-  High-cost procedures that require prior authorization, such as cancer
-  treatment or dialysis.
+  Outpatient production (PA): the broadest SIASUS file, with the
+  outpatient procedures billed to SUS by each health establishment.
+  Available from 2008.
 
-- psychosocial:
+- diverse_reports:
 
-  Aggregated or simplified records of outpatient procedures with limited
-  detail.
+  APAC for miscellaneous reports (AD): high-complexity procedures that
+  do not have a dedicated APAC file.
 
-- post_bariatric_surgery_follow_up:
+- medicines:
 
-  Records from specialized dental centers providing oral health care.
+  APAC for medicines (AM): dispensing of high-cost medicines from the
+  specialized pharmaceutical care program.
 
-- fistula_confection:
+- nephrology:
 
-  Data on medication dispensing and pharmaceutical consultations.
+  APAC for nephrology (AN): renal replacement therapy and related
+  procedures.
 
 - dialytic_treatment:
 
-  Procedures related to therapies such as chemotherapy and radiotherapy.
+  APAC for dialysis treatment (ATD).
+
+- fistula_confection:
+
+  APAC for arteriovenous fistula creation (ACF), the vascular access
+  used for hemodialysis.
+
+- bariatric_surgery:
+
+  APAC for multiprofessional follow-up after bariatric surgery (AB), in
+  the original file layout. Only some states have files.
+
+- bariatric_surgery_follow_up:
+
+  APAC for multiprofessional follow-up after bariatric surgery (ABO), in
+  a newer file layout with more variables. Only some states have files.
+
+- psychosocial:
+
+  RAAS for psychosocial care (PS), mainly services provided by the
+  Psychosocial Care Centers (CAPS).
 
 - home_care:
 
-  Home-based specialized care such as oxygen therapy and related
-  services.
+  RAAS for home care (SAD), provided by the home care services of SUS.
+  DATASUS stopped publishing these files in 2018.
 
 ## Connection Reliability
 

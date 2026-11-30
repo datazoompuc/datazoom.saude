@@ -76,7 +76,7 @@ information on the availability and distribution of hospital beds in Brazil.</p>
 
 
 <dl><dt id="arg-time-period">time_period<a class="anchor" aria-label="anchor" href="#arg-time-period"></a></dt>
-<dd><p>A character vector of years (e.g., <code>c("2019", "2020")</code>) for which data should be loaded.</p></dd>
+<dd><p>A numeric or character vector of years (e.g., <code>2020</code> or <code>c(2019, 2020)</code>) for which data should be loaded.</p></dd>
 
 
 <dt id="arg-states">states<a class="anchor" aria-label="anchor" href="#arg-states"></a></dt>
@@ -85,7 +85,8 @@ Use <code>"all"</code> to include all states. Defaults to <code>"all"</code>.</p
 
 
 <dt id="arg-raw-data">raw_data<a class="anchor" aria-label="anchor" href="#arg-raw-data"></a></dt>
-<dd><p>Logical. If <code>TRUE</code>, returns a list of raw data frames (one per file). If <code>FALSE</code>,
+<dd><p>Logical. If <code>TRUE</code>, returns the raw data from all downloaded files combined into a single
+tibble, with the original DATASUS variables and a <code>file_name</code> column. If <code>FALSE</code>,
 returns a cleaned and labeled data frame. Default is <code>FALSE</code>.</p></dd>
 
 
@@ -96,8 +97,8 @@ or <code>"eng"</code> for English. Default is <code>"eng"</code>.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A tibble (if <code>raw_data = FALSE</code>) containing harmonized monthly hospital bed data from Brazil,
-or a list of raw data frames (if <code>raw_data = TRUE</code>).</p>
+    <p>A tibble containing harmonized monthly hospital bed data from Brazil (if <code>raw_data = FALSE</code>),
+or the combined raw data (if <code>raw_data = TRUE</code>).</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>

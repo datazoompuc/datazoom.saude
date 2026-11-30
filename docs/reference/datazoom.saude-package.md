@@ -1,4 +1,4 @@
-# datazoom.saude: Download Brazilian Health Data from DATASUS
+# datazoom.saude: Download Brazilian Public Health Microdata from DATASUS
 
 Functions to download, clean, and standardize Brazilian public health
 microdata from DATASUS.
@@ -18,6 +18,10 @@ download up to 3 times before failing.
 
 Useful links:
 
+- <https://datazoom.com.br/datazoom.saude/>
+
+- <https://github.com/datazoompuc/datazoom.saude>
+
 - <https://datazoom.com.br/en/dz_saude/>
 
 - Report bugs at <https://github.com/datazoompuc/datazoom.saude/issues>
@@ -25,10 +29,12 @@ Useful links:
 ## Author
 
 **Maintainer**: Laura Tavares Regadas <lauratregadas@gmail.com>
+([ORCID](https://orcid.org/0009-0002-8107-1806))
 
 Authors:
 
 - Laura Tavares Regadas <lauratregadas@gmail.com>
+  ([ORCID](https://orcid.org/0009-0002-8107-1806))
 
 - Luana Laport Santos <luanalaportsantos@icloud.com>
 
@@ -39,7 +45,8 @@ Other contributors:
 - João Paulo dos Santos P. Barbosa <joao.3158129@gmail.com>
   \[contributor\]
 
-- DataZoom (PUC-Rio) <datazoom@econ.puc-rio.br> \[funder\]
+- DataZoom (PUC-Rio) <datazoom@econ.puc-rio.br>
+  ([ROR](https://ror.org/01dg47b60)) \[funder\]
 
 - Daniela Petruzalek <daniela.petruzalek@gmail.com> \[contributor\]
 

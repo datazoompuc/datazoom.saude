@@ -21,8 +21,8 @@ load_hospital_beds(
 
 - time_period:
 
-  A character vector of years (e.g., `c("2019", "2020")`) for which data
-  should be loaded.
+  A numeric or character vector of years (e.g., `2020` or
+  `c(2019, 2020)`) for which data should be loaded.
 
 - states:
 
@@ -32,9 +32,10 @@ load_hospital_beds(
 
 - raw_data:
 
-  Logical. If `TRUE`, returns a list of raw data frames (one per file).
-  If `FALSE`, returns a cleaned and labeled data frame. Default is
-  `FALSE`.
+  Logical. If `TRUE`, returns the raw data from all downloaded files
+  combined into a single tibble, with the original DATASUS variables and
+  a `file_name` column. If `FALSE`, returns a cleaned and labeled data
+  frame. Default is `FALSE`.
 
 - language:
 
@@ -43,9 +44,8 @@ load_hospital_beds(
 
 ## Value
 
-A tibble (if `raw_data = FALSE`) containing harmonized monthly hospital
-bed data from Brazil, or a list of raw data frames (if
-`raw_data = TRUE`).
+A tibble containing harmonized monthly hospital bed data from Brazil (if
+`raw_data = FALSE`), or the combined raw data (if `raw_data = TRUE`).
 
 ## Details
 

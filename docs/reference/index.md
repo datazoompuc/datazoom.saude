@@ -64,4 +64,5 @@ Helpers for DATASUS file formats and package documentation.
   : Decompress a DBC (compressed DBF) file
 - [`datazoom.saude`](https://datazoom.com.br/datazoom.saude/reference/datazoom.saude-package.md)
   [`datazoom.saude-package`](https://datazoom.com.br/datazoom.saude/reference/datazoom.saude-package.md)
-  : datazoom.saude: Download Brazilian Health Data from DATASUS
+  : datazoom.saude: Download Brazilian Public Health Microdata from
+  DATASUS

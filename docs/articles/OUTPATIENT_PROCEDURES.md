@@ -17,7 +17,7 @@ group.
 
 ------------------------------------------------------------------------
 
-The `load_outpacient_procedures` function offers the following
+The `load_outpatient_procedures` function offers the following
 parameters:
 
 1.  **dataset**: Specifies the SIASUS dataset to download:
@@ -26,18 +26,23 @@ parameters:
       (Procedimentos Ambulatoriais). Contains records of approved
       outpatient procedures across all specialties. This is the most
       comprehensive SIASUS dataset and is often used for general
-      outpatient service analysis. (since Jul/1994 to present)
-    - `"bariatric_surgery"` – Pre-Bariatric Surgery (Pré Cirurgia
-      Bariátrica). Records related to bariatric surgery procedures
-      performed in outpatient settings. (Jan/2008 to Mar/2013)
-    - `"bariatric_surgery_follow_up"` – Bariatric Surgery Follow-Up
-      (Acompanhamento Bariátrico). Includes follow-up care for patients
-      who have undergone bariatric surgery, focusing on long-term
-      monitoring and outcomes. (since Apr/2013 to present)
+      outpatient service analysis. (since Jan/2008 to present; DATASUS
+      publishes the 1994-2007 files in a separate folder that this
+      function does not read)
+    - `"bariatric_surgery"` – Bariatric Surgery Follow-Up, original
+      layout (Acompanhamento à Cirurgia Bariátrica, AB).
+      Multiprofessional follow-up of patients after bariatric surgery.
+      (Jan/2008 to Apr/2017 and Jan/2025 to Jul/2025; only some states
+      have files: 2 to 8 per year until 2017 and 16 in 2025)
+    - `"bariatric_surgery_follow_up"` – Bariatric Surgery Follow-Up,
+      newer layout (Acompanhamento Bariátrico, ABO). The same
+      multiprofessional follow-up after bariatric surgery, in a file
+      layout with more variables. (since Jan/2014 to present; only some
+      states have files: 10 to 16 per year)
     - `"fistula_confection"` – Vascular Access for Dialysis (Fístula
       Arteriovenosa). Documents procedures involving the creation or
       maintenance of arteriovenous fistulas, essential for hemodialysis
-      treatment. (since Jun/2014 to present)
+      treatment. (since Aug/2014 to present)
     - `"diverse_reports"` – Miscellaneous Specialized Procedures (Laudos
       Diversos) Covers less frequent or highly specialized outpatient
       procedures not classified in other datasets. (since Jan/2008 to
@@ -49,19 +54,20 @@ parameters:
     - `"nephrology"` – Nephrology / Dialysis (Nefrologia) Contains
       outpatient nephrology procedures, particularly related to the care
       and monitoring of patients with chronic kidney disease. (Jan/2008
-      to Out/2024)
+      to Oct/2014)
     - `"dialytic_treatment"` – Dialysis Treatment (Tratamento Dialítico)
       Includes outpatient dialysis treatment sessions for patients with
-      kidney failure. (since Jun/2014 to present)
+      kidney failure. (since Aug/2014 to present)
     - `"psychosocial"` – RAAS Psychosocial Care (RAAS Psicossocial) Part
       of the Specialized Outpatient Mental Health Services. Records care
       provided through Psychosocial Care Centers (CAPS), including
       treatments for severe mental disorders and substance use. (since
-      Jan/2013 to present)
+      Nov/2012 to present; only 7 states in Nov and Dec/2012)
     - `"home_care"` – RAAS Home Care (RAAS Atenção Domiciliar) Focuses
       on outpatient care provided at patients’ homes, often involving
       chronic condition management, palliative care, and
-      multi-professional follow-ups. (since Nov/2012 to present)
+      multi-professional follow-ups. (Apr/2012 to Oct/2018; fewer states
+      over time: 5 in 2017, 3 in 2018 and only Maranhão from Jul/2018)
 
 2.  **time_period**: a numeric value or vector indicating the year(s) of
     the data to be downloaded. For example, `2020` or `2015:2020`.
