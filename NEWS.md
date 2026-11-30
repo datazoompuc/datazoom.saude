@@ -1,5 +1,7 @@
 # datazoom.saude (development version)
 
+* `load_mortality()` gains a `municipality` argument. With `keep_all = FALSE`, `municipality = "residence"` aggregates deaths by the deceased's municipality of residence (`CODMUNRES`) instead of the municipality of occurrence (`CODMUNOCOR`, still the default). Residence is the right choice for municipal mortality rates.
+
 * Replaced headless Chrome (`chromote`) web scraping in `load_vaccines()` with direct, fast HTTP requests using `curl`. Removed external Google Chrome requirement, eliminated 70 seconds of fixed sleeps and download timeouts, and expanded automated ingestion coverage through 2023.
 * Download URLs now live in a CSV manifest (`inst/extdata/manifest/v1/datasets_link.csv`) instead of being hardcoded. At runtime the package reads the latest copy from GitHub, so a fixed link reaches users without a new CRAN release, and falls back silently to the copy shipped with the package when offline. Set `options(datazoom.saude.use_remote_manifest = FALSE)` to always use the packaged copy.
 * Corrected and gap-aware available year ranges across DATASUS datasets to reflect actual upstream FTP holdings:
