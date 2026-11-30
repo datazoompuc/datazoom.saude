@@ -16,7 +16,7 @@
 #' @param time_period A numeric value or vector indicating the year(s) of the data to be downloaded.
 #' For example, `2020` or `2015:2020`.
 #' @param states A string or vector of strings indicating the Brazilian state(s) for which the data should be downloaded.
-#' Use `"all"` to download data for the entire country. For specific states, use abbreviations like `"SP"`, `"RJ"`, or `c("SP", "RJ")`.
+#' Use `"all"` (default) to download data for the entire country. For specific states, use abbreviations like `"SP"`, `"RJ"`, or `c("SP", "RJ")`.
 #' @param raw_data Logical. If `TRUE`, returns the raw data exactly as provided by DATASUS. If `FALSE` (default),
 #' returns a cleaned and standardized version of the dataset.
 #' @param keep_all A \code{boolean} choosing whether to aggregate the data by municipality,
