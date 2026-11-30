@@ -230,30 +230,13 @@ load_mortality <- function(dataset,
   # This part was causing the error, it is now conditional
   if ("idade" %in% names(dat)) {
     dat <- dat %>%
-      dplyr::mutate(
-        idade_anos = dplyr::case_when(
-          substr(idade, 1, 1) %in% as.character(1:3) ~ "0",
-          substr(idade, 1, 1) == "4" ~ substr(idade, 2, 3),
-          substr(idade, 1, 1) == "5" ~ paste0(1, substr(idade, 2, 3)),
-          TRUE ~ NA_character_
-        )
-      )
+      dplyr::mutate(idade_anos = sim_age_years(idade))
   }
 
   # This part was also causing the error if 'causabas' didn't exist
   if ("causabas" %in% names(dat)) {
     dat <- dat %>%
-      dplyr::mutate(
-        causabas = dplyr::case_when(
-          nchar(causabas) == 4 ~ causabas,
-          nchar(causabas) == 3 ~ paste0(
-            stringr::str_extract(causabas, "[a-zA-Z]"),
-            0,
-            stringr::str_extract(causabas, "\\d+")
-          ),
-          TRUE ~ causabas
-        )
-      )
+      dplyr::mutate(causabas = sim_normalize_cid(causabas))
   }
 
   # Renaming columns dynamically based on the chosen language
@@ -340,4 +323,35 @@ load_mortality <- function(dataset,
   ######################
 
   return(dat_mod)
+}
+
+# Age in completed years from the SIM IDADE field, as character (e.g. "0", "25", "105").
+# The first digit is the unit and the other two the amount:
+#   0 minutes, 1 hours, 2 days, 3 months, 4 years, 5 years (100 + amount), 9 unknown.
+# Unit 0 means minutes, not "unknown": in the data (2000-2024) it comes with values
+# such as 001, 010, 030, and counting it as under one year makes infant deaths match
+# the DOINF files exactly. Unknown age (unit 9, blank or NA) returns NA.
+sim_age_years <- function(idade) {
+  idade <- trimws(as.character(idade))
+  unit <- substr(idade, 1, 1)
+  amount <- substr(idade, 2, 3)
+  dplyr::case_when(
+    unit %in% c("0", "1", "2", "3") & grepl("^[0-9]{2}$", amount) ~ "0",
+    unit == "4" & grepl("^[0-9]{2}$", amount) ~ as.character(as.integer(amount)),
+    unit == "5" & grepl("^[0-9]{2}$", amount) ~ as.character(100L + as.integer(amount)),
+    TRUE ~ NA_character_
+  )
+}
+
+# Underlying cause (CAUSABAS) as published: a 4-character ICD-10 subcategory
+# (e.g. "I219") or a 3-character category with no subdivision (e.g. "R99", "C61").
+# Three-character codes are kept as they are: padding them as letter + 0 + digits
+# turned "C61" (prostate) into "C061" (mouth). A non-digit 4th character (the "X"
+# filler some years use) is dropped.
+sim_normalize_cid <- function(causabas) {
+  cid <- toupper(gsub("[^A-Za-z0-9]", "", as.character(causabas)))
+  filler <- !is.na(cid) & nchar(cid) == 4 & !grepl("[0-9]$", cid)
+  cid[filler] <- substr(cid[filler], 1, 3)
+  cid[!is.na(cid) & cid == ""] <- NA_character_
+  cid
 }

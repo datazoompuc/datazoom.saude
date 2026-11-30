@@ -1,5 +1,9 @@
 # datazoom.saude (development version)
 
+* `load_mortality()` fixes two bugs in the SIM cleaning:
+  * Underlying causes with 3 characters (ICD-10 categories with no subdivision, such as `R99`, `I10` and `C61`) were padded as letter + `0` + digits, creating codes that do not exist and sometimes belong to another disease (`C61`, prostate cancer, became `C061`, mouth). They are now kept as published. A non-digit 4th character (the `X` filler some years use) is dropped.
+  * In the `IDADE` field, unit `0` was documented as "unknown age" and `idade_anos` was `NA` for it. It means minutes (values such as `001`, `010`, `030`), so `idade_anos` is now `"0"`, which adds about 2,500 deaths per year to those under one year. Unknown age is unit `9`. With this, deaths under one year in the general file match the `infant` (DOINF) file exactly (30,020 in 2024).
+
 * Replaced headless Chrome (`chromote`) web scraping in `load_vaccines()` with direct, fast HTTP requests using `curl`. Removed external Google Chrome requirement, eliminated 70 seconds of fixed sleeps and download timeouts, and expanded automated ingestion coverage through 2023.
 * Download URLs now live in a CSV manifest (`inst/extdata/manifest/v1/datasets_link.csv`) instead of being hardcoded. At runtime the package reads the latest copy from GitHub, so a fixed link reaches users without a new CRAN release, and falls back silently to the copy shipped with the package when offline. Set `options(datazoom.saude.use_remote_manifest = FALSE)` to always use the packaged copy.
 * Corrected and gap-aware available year ranges across DATASUS datasets to reflect actual upstream FTP holdings:
