@@ -1,5 +1,8 @@
 # datazoom.saude (development version)
 
+* `load_mortality()` fixes two bugs in the SIM cleaning:
+  * Underlying causes with 3 characters (ICD-10 categories with no subdivision, such as `R99`, `I10` and `C61`) were padded as letter + `0` + digits, creating codes that do not exist and sometimes belong to another disease (`C61`, prostate cancer, became `C061`, mouth). They are now kept as published. A non-digit 4th character (the `X` filler some years use) is dropped.
+  * In the `IDADE` field, unit `0` was documented as "unknown age" and `idade_anos` was `NA` for it. It means minutes (values such as `001`, `010`, `030`), so `idade_anos` is now `"0"`, which adds about 2,500 deaths per year to those under one year. Unknown age is unit `9`. With this, deaths under one year in the general file match the `infant` (DOINF) file exactly (30,020 in 2024).
 * `load_mortality()` gains a `municipality` argument. With `keep_all = FALSE`, `municipality = "residence"` aggregates deaths by the deceased's municipality of residence (`CODMUNRES`) instead of the municipality of occurrence (`CODMUNOCOR`, still the default). Residence is the right choice for municipal mortality rates.
 
 * The help page of `load_outpatient_procedures()` now describes each dataset correctly. The previous descriptions did not match the datasets and listed names the function does not accept (`"chemotherapy"`, `"radiotherapy"` and `"post_bariatric_surgery_follow_up"`).
