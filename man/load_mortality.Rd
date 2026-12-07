@@ -10,7 +10,8 @@ load_mortality(
   states = "all",
   raw_data = FALSE,
   keep_all = FALSE,
-  language = "eng"
+  language = "eng",
+  municipality = "occurrence"
 )
 }
 \arguments{
@@ -38,6 +39,12 @@ losing individual-level variables (\code{FALSE}) or to keep all original variabl
 Only applies when \code{raw_data} is \code{FALSE}.}
 
 \item{language}{A string indicating the desired language of variable names and labels. Accepts \code{"eng"} (default) for English or \code{"pt"} for Portuguese.}
+
+\item{municipality}{A string choosing which municipality deaths are assigned to when aggregating
+(\code{keep_all = FALSE}): \code{"occurrence"} (default), where the death happened (\code{CODMUNOCOR}), or
+\code{"residence"}, where the deceased lived (\code{CODMUNRES}). Use \code{"residence"} to compute mortality rates
+with the municipal population as denominator; by occurrence, municipalities with hospitals concentrate
+deaths of residents from the whole region. The output column keeps the same name in both cases.}
 }
 \value{
 A data frame containing the mortality records.

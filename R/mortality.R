@@ -23,6 +23,11 @@
 #' losing individual-level variables (\code{FALSE}) or to keep all original variables (\code{TRUE}).
 #' Only applies when \code{raw_data} is \code{FALSE}.
 #' @param language A string indicating the desired language of variable names and labels. Accepts `"eng"` (default) for English or `"pt"` for Portuguese.
+#' @param municipality A string choosing which municipality deaths are assigned to when aggregating
+#' (\code{keep_all = FALSE}): `"occurrence"` (default), where the death happened (`CODMUNOCOR`), or
+#' `"residence"`, where the deceased lived (`CODMUNRES`). Use `"residence"` to compute mortality rates
+#' with the municipal population as denominator; by occurrence, municipalities with hospitals concentrate
+#' deaths of residents from the whole region. The output column keeps the same name in both cases.
 #'
 #' @return A data frame containing the mortality records.
 #' @section Connection Reliability:
@@ -45,7 +50,8 @@ load_mortality <- function(dataset,
                            states = "all",
                            raw_data = FALSE,
                            keep_all = FALSE,
-                           language = "eng") {
+                           language = "eng",
+                           municipality = "occurrence") {
 
   # Checking for foreign package (in Suggests)
   if (!requireNamespace("foreign", quietly = TRUE)) {
@@ -65,9 +71,9 @@ load_mortality <- function(dataset,
 
   # Binding global variables to avoid check notes
   . <- file_name <- link <- name_eng <- label_eng <- ano <- NULL
-  name_pt <- label_pt <- var_code <- codmunocor <- causabas <- NULL
+  name_pt <- label_pt <- var_code <- causabas <- NULL
   dtobito <- is_cid_code <- code_muni_6 <- value <- n <- setNames <- NULL
-  rename <- NULL
+  rename <- munic <- NULL
 
   ###############################
   ### Define Basic Parameters ###
@@ -95,6 +101,12 @@ load_mortality <- function(dataset,
   param$language <- language
   param$suffix <- toupper(dataset_map[normalized_dataset])
   param$keep_all <- keep_all
+
+  if (!(is.character(municipality) && length(municipality) == 1 &&
+        municipality %in% c("occurrence", "residence"))) {
+    stop("Invalid `municipality`. Please use `occurrence` or `residence`.")
+  }
+  param$munic_col <- if (municipality == "residence") "codmunres" else "codmunocor"
 
   param$time_period <- time_period
   param$time_period_yy <- substr(time_period, 3, 4)
@@ -205,11 +217,8 @@ load_mortality <- function(dataset,
   ########################
 
   # Making sure all columns that will be processed exist before processing
-  if ("codmunocor" %in% names(dat)) {
-    dat <- dat %>%
-      dplyr::mutate(
-        codmunocor = as.numeric(as.character(codmunocor))
-      )
+  for (col in intersect(c("codmunocor", "codmunres"), names(dat))) {
+    dat[[col]] <- as.numeric(as.character(dat[[col]]))
   }
 
   if ("causabas" %in% names(dat)) {
@@ -262,13 +271,13 @@ load_mortality <- function(dataset,
   # This section is only executed if the user chooses keep_all = FALSE
   if (!param$keep_all) {
 
-    # Adding a check to ensure that the 'code_muni_6' and 'causabas' columns exist
-    if (("codmunocor" %in% names(dat)) && ("causabas" %in% names(dat))) {
+    # Adding a check to ensure that the municipality and 'causabas' columns exist
+    if ((param$munic_col %in% names(dat)) && ("causabas" %in% names(dat))) {
 
       rename_vars <- if (language == "pt") {
-        list(cod_munic = "codmunocor", causa_de_morte = "causabas", ano = "ano", num_de_mortes = "num_de_mortes")
+        list(cod_munic = "munic", causa_de_morte = "causabas", ano = "ano", num_de_mortes = "num_de_mortes")
       } else {
-        list(munic_code = "codmunocor", cause_of_death = "causabas", year = "ano", num_of_deaths = "num_de_mortes")
+        list(munic_code = "munic", cause_of_death = "causabas", year = "ano", num_of_deaths = "num_de_mortes")
       }
 
       # Adding a new 'ano' column to group by
@@ -276,8 +285,10 @@ load_mortality <- function(dataset,
         dplyr::mutate(
           ano = lubridate::year(dtobito)
         ) %>%
+        # Municipality of occurrence or of residence, depending on `municipality`
+        dplyr::rename(munic = dplyr::all_of(param$munic_col)) %>%
         # Grouping by municipality, year, and individual CID code
-        dplyr::group_by(codmunocor, ano, causabas) %>%
+        dplyr::group_by(munic, ano, causabas) %>%
         # Counting the number of deaths for each group
         dplyr::summarise(
           num_de_mortes = dplyr::n(),
@@ -286,7 +297,7 @@ load_mortality <- function(dataset,
         dplyr::rename(!!!rename_vars)
     } else {
       # If the required columns are not found, return a warning message and the non-aggregated data
-      message("Warning: Columns 'codmunocor' or 'causabas' not found for aggregation. Returning non-aggregated data.")
+      message("Warning: Columns '", param$munic_col, "' or 'causabas' not found for aggregation. Returning non-aggregated data.")
     }
   }
 
