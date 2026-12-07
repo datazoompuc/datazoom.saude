@@ -29,7 +29,7 @@ Accepted values are:
 For example, \code{2020} or \code{2015:2020}.}
 
 \item{states}{A string or vector of strings indicating the Brazilian state(s) for which the data should be downloaded.
-Use \code{"all"} to download data for the entire country. For specific states, use abbreviations like \code{"SP"}, \code{"RJ"}, or \code{c("SP", "RJ")}.}
+Use \code{"all"} (default) to download data for the entire country. For specific states, use abbreviations like \code{"SP"}, \code{"RJ"}, or \code{c("SP", "RJ")}.}
 
 \item{raw_data}{Logical. If \code{TRUE}, returns the raw data exactly as provided by DATASUS. If \code{FALSE} (default),
 returns a cleaned and standardized version of the dataset.}

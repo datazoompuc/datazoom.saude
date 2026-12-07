@@ -12,20 +12,21 @@ load_hospital_beds(
 )
 }
 \arguments{
-\item{time_period}{A character vector of years (e.g., \code{c("2019", "2020")}) for which data should be loaded.}
+\item{time_period}{A numeric or character vector of years (e.g., \code{2020} or \code{c(2019, 2020)}) for which data should be loaded.}
 
 \item{states}{A character vector of state abbreviations (e.g., \code{c("RJ", "SP")}) to filter the data.
 Use \code{"all"} to include all states. Defaults to \code{"all"}.}
 
-\item{raw_data}{Logical. If \code{TRUE}, returns a list of raw data frames (one per file). If \code{FALSE},
+\item{raw_data}{Logical. If \code{TRUE}, returns the raw data from all downloaded files combined into a single
+tibble, with the original DATASUS variables and a \code{file_name} column. If \code{FALSE},
 returns a cleaned and labeled data frame. Default is \code{FALSE}.}
 
 \item{language}{Character string indicating the variable label language. Options are \code{"pt"} for Portuguese
 or \code{"eng"} for English. Default is \code{"eng"}.}
 }
 \value{
-A tibble (if \code{raw_data = FALSE}) containing harmonized monthly hospital bed data from Brazil,
-or a list of raw data frames (if \code{raw_data = TRUE}).
+A tibble containing harmonized monthly hospital bed data from Brazil (if \code{raw_data = FALSE}),
+or the combined raw data (if \code{raw_data = TRUE}).
 }
 \description{
 Retrieves and processes structured microdata on hospital beds from the 'CNES' (Cadastro Nacional de Estabelecimentos de Saude),
