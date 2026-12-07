@@ -1,5 +1,7 @@
 # datazoom.saude (development version)
 
+* `load_mortality()` gains a `municipality` argument. With `keep_all = FALSE`, `municipality = "residence"` aggregates deaths by the deceased's municipality of residence (`CODMUNRES`) instead of the municipality of occurrence (`CODMUNOCOR`, still the default). Residence is the right choice for municipal mortality rates.
+
 * The help page of `load_outpatient_procedures()` now describes each dataset correctly. The previous descriptions did not match the datasets and listed names the function does not accept (`"chemotherapy"`, `"radiotherapy"` and `"post_bariatric_surgery_follow_up"`).
 * Documentation fixes: `load_hospital_beds()` with `raw_data = TRUE` returns one combined tibble, not a list; `time_period` accepts numbers; the `states = "all"` default is stated in every loader.
 * The outpatient procedures vignette now gives the periods actually available on the DATASUS FTP server: `ambulatory_production` starts in 2008, `nephrology` ends in Oct/2014, `home_care` ends in Oct/2018, and `bariatric_surgery` and `bariatric_surgery_follow_up` (both multiprofessional follow-up after bariatric surgery) cover only some states.
