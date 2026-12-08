@@ -18,13 +18,15 @@ expected$available_time[expected$dataset == "datasus_sinasc"] <- "1996-2024"
 expected$available_time[expected$dataset == "datasus_po"] <- "2013-2026"
 
 # 2. SIM (DOFET, DOEXT, DOINF, DOMAT)
-sim_2025 <- c("datasus_sim_dofet", "datasus_sim_doext", "datasus_sim_doinf", "datasus_sim_domat")
-expected$available_time[expected$dataset %in% sim_2025] <- "1996-2025"
+# The final-data folder (SIM/CID10/DOFET) ends in 2024; 2025 onwards is only
+# published under SIM/PRELIM, which the manifest does not point to.
+sim_fet <- c("datasus_sim_dofet", "datasus_sim_doext", "datasus_sim_doinf", "datasus_sim_domat")
+expected$available_time[expected$dataset %in% sim_fet] <- "1996-2024"
 
 # 3. CNES
 cnes_2007 <- c("datasus_cnes_hb", "datasus_cnes_ep", "datasus_cnes_rc", "datasus_cnes_in", "datasus_cnes_ef", "datasus_cnes_gm")
 expected$available_time[expected$dataset %in% cnes_2007] <- "2007-2026"
-expected$available_time[expected$dataset == "datasus_cnes_ee"] <- "2007-2019, 2021"
+expected$available_time[expected$dataset == "datasus_cnes_ee"] <- "2007-2019, 2021, 2026"
 
 # 4. SIHSUS
 expected$available_time[expected$dataset %in% c("datasus_sih_rd", "datasus_sih_rj", "datasus_sih_sp")] <- "2008-2026"
@@ -54,6 +56,10 @@ expected <- dplyr::bind_rows(
   sipni_row,
   expected[(po_idx + 1):nrow(expected), ]
 )
+
+# 7. Row order: actions/scripts/build_manifest.R sorts the manifest by survey
+# and dataset on every refresh, so the golden table is compared in that order.
+expected <- dplyr::arrange(expected, survey, dataset)
 
 test_that("datasets_link() reproduces the pre-migration table", {
   clear_manifest_cache()
