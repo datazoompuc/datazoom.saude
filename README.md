@@ -778,6 +778,9 @@ This mode:
     portals.
 3.  Uses direct HTTP requests (`1994`–`2023`) and Qlik Engine JSON-RPC
     WebSocket queries (`2024`–present).
+4.  From `2024` onwards, leaves out doses transcribed from vaccination
+    cards (`Transcrição de Caderneta: Não`), as the DATASUS dashboard
+    does by default, so the totals match the ones shown there.
 
 No manual intervention is required from the user.
 
@@ -853,7 +856,8 @@ harmonization, and standardization steps.
 
 The dashboard opens with the filter **“Transcrição de Caderneta: Não”**
 already applied, which leaves out doses transcribed from vaccination
-cards. Keep it: the downloaded file follows this filter.
+cards. Keep it: the downloaded file follows this filter, and the
+automated retrieval applies the same one.
 
 3.  Switch to the **“Tabelas”** tab.
 
@@ -956,6 +960,10 @@ data_interactive <- load_vaccines(
 3.  Regardless of the ingestion mode, `load_vaccines()` always returns a
     harmonized dataset with consistent variable names, dose categories,
     and structure.
+4.  The new DATASUS dashboard has more dose types than the harmonized
+    categories: for example, “1ª Dose” and “Dose” are both returned as
+    `"D1"`, and every booster as `"REF"`. Their quantities are added
+    together, so there is one row per municipality, month and dose.
 
 **Important:** For the automated retrieval mode, please be aware that
 both the legacy **SI-PNI** website

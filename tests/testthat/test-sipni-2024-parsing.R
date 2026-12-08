@@ -112,3 +112,27 @@ test_that("pni_2024_check_selected() stops unless exactly one value is selected"
   expect_error(pni_2024_check_selected(0L, "Ano Vacina", "2024"), "did not take effect")
   expect_error(pni_2024_check_selected(NULL, "Ano Vacina", "2024"), "did not take effect")
 })
+
+test_that("pni_sum_duplicated_doses() adds dose types that share a harmonized category", {
+  mock_raw <- tibble::tibble(
+    munic_code = c("120001", "120001", "120001", "120005"),
+    munic_raw = c("120001 - Acrel\u00e2ndia", "120001 - Acrel\u00e2ndia", "120001 - Acrel\u00e2ndia", "120005 - Assis Brasil"),
+    month_pt = c("jan", "jan", "jan", "jan"),
+    dose_raw = c("1 - 1\u00aa Dose", "9 - \u00danica", "8 - Dose", "1 - 1\u00aa Dose"),
+    quantity = c(56, 27, 4, 15)
+  )
+
+  res <- pni_2024_parse_rows(mock_raw, state = "AC", year = 2024, strategy = "Rotina", product = "Febre amarela - FA")
+
+  # "1 - 1a Dose" and "8 - Dose" are both D1: one row, quantities added, order kept
+  expect_equal(nrow(res), 3L)
+  expect_equal(res$munic_code, c(120001, 120001, 120005))
+  expect_equal(res$dose, c("D1", "DU", "D1"))
+  expect_equal(res$quantity, c(60, 27, 15))
+  expect_equal(sum(res$quantity), sum(mock_raw$quantity))
+})
+
+test_that("the automated retrieval uses the dashboard's default transcription filter", {
+  expect_equal(PNI_2024_FIELDS$transcription, "Transcri\u00e7\u00e3o de Caderneta")
+  expect_equal(PNI_2024_TRANSCRIPTION, "N\u00e3o")
+})

@@ -162,5 +162,7 @@ pni_after_2023 <- function(year, state, strategy, product, data) {
   dat_long$quantity <- suppressWarnings(as.numeric(qty))
   dat_long$month <- pni_2024_map_month(dat_long$month)
 
-  dat_long[, c("state", "year", "munic_code", "munic_name", "strategy", "product", "month", "dose", "quantity")]
+  pni_sum_duplicated_doses(
+    dat_long[, c("state", "year", "munic_code", "munic_name", "strategy", "product", "month", "dose", "quantity")]
+  )
 }

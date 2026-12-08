@@ -148,7 +148,9 @@ test_that("load_vaccines() reads a real export of the DATASUS dashboard", {
   )
 
   expect_named(res, pni_cols)
-  expect_equal(nrow(res), 91 * 12)
+  # 91 rows in the file, but "1 - 1a Dose" and "8 - Dose" are both D1
+  expect_equal(nrow(res), 68 * 12)
+  expect_equal(anyDuplicated(res[c("munic_code", "month", "dose")]), 0L)
   expect_equal(unique(as.character(res$state)), "AC")
   expect_equal(length(unique(res$munic_code)), 22)
   expect_false(anyNA(res$munic_code))

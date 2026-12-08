@@ -40,8 +40,33 @@ PNI_2024_FIELDS <- list(
   munic_code = "C\u00f3d. Munic\u00edpio",
   munic_name = "Munic\u00edpio",
   month = "M\u00eas Vacina",
-  dose = "Tipo de Dose"
+  dose = "Tipo de Dose",
+  transcription = "Transcri\u00e7\u00e3o de Caderneta"
 )
+
+# The dashboard opens with this filter applied: doses transcribed from
+# vaccination cards are left out of the totals it shows and exports
+PNI_2024_TRANSCRIPTION <- "N\u00e3o"
+
+# Several dose types of the dashboard share one harmonized category ("1a Dose"
+# and "Dose" are both D1; every booster is REF). Add their quantities so there
+# is one row per municipality, month and dose. Row order is kept.
+pni_sum_duplicated_doses <- function(dat) {
+  if (is.null(dat) || nrow(dat) == 0) {
+    return(dat)
+  }
+  keys <- setdiff(names(dat), "quantity")
+  group <- match(
+    do.call(paste, c(lapply(dat[keys], as.character), sep = "\r")),
+    unique(do.call(paste, c(lapply(dat[keys], as.character), sep = "\r")))
+  )
+  first <- !duplicated(group)
+  out <- dat[first, , drop = FALSE]
+  out$quantity <- as.numeric(tapply(dat$quantity, group, function(x) {
+    if (all(is.na(x))) NA_real_ else sum(x, na.rm = TRUE)
+  }))
+  out
+}
 
 pni_2024_map_month <- function(x) {
   month_map <- stats::setNames(
@@ -200,7 +225,7 @@ pni_2024_parse_rows <- function(df, state, year, strategy, product) {
     ))
   }
 
-  tibble::tibble(
+  out <- tibble::tibble(
     state = toupper(state),
     year = as.integer(year),
     munic_code = suppressWarnings(as.numeric(df$munic_code)),
@@ -211,6 +236,7 @@ pni_2024_parse_rows <- function(df, state, year, strategy, product) {
     dose = pni_2024_map_dose(df$dose_raw),
     quantity = suppressWarnings(as.numeric(df$quantity))
   )
+  pni_sum_duplicated_doses(out)
 }
 
 pni_2024_fetch_qlik_once <- function(year, state, strategy, product) {
@@ -332,6 +358,7 @@ pni_2024_fetch_qlik_once <- function(year, state, strategy, product) {
   select_exact(PNI_2024_FIELDS$state, toupper(state))
   select_exact(PNI_2024_FIELDS$strategy, qlik_strategy)
   select_exact(PNI_2024_FIELDS$product, qlik_product)
+  select_exact(PNI_2024_FIELDS$transcription, PNI_2024_TRANSCRIPTION)
 
   hc_h <- send_rpc(doc_h, "CreateSessionObject", list(list(
     qInfo = list(qType = "HyperCube"),
