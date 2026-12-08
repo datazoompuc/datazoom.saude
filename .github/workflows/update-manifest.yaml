@@ -140,9 +140,15 @@ jobs:
                   ];
                 };
 
-                if (report.resolvers_ok && report.resolvers_ok.length > 0) {
+                // The report is written with auto_unbox, so a single-element
+                // vector arrives as a bare string, not an array.
+                const asList = v => (v == null ? [] : (Array.isArray(v) ? v : [v]));
+                const resolversOk = asList(report.resolvers_ok);
+                const reportErrors = asList(report.errors);
+
+                if (resolversOk.length > 0) {
                   bodyLines.push("**Resolvers succeeded:**");
-                  for (const r of report.resolvers_ok) {
+                  for (const r of resolversOk) {
                     bodyLines.push(`- \`${r}\`: OK`);
                   }
                   bodyLines.push("");
@@ -153,10 +159,10 @@ jobs:
                   fmtFailures(report.resolvers_partial_failed, "Resolvers partially failed (some rows still updated)")
                 );
 
-                if ((report.errors || []).length > 0) {
+                if (reportErrors.length > 0) {
                   bodyLines.push(
                     "**Validation errors:**",
-                    ...report.errors.map(e => `- ${e}`),
+                    ...reportErrors.map(e => `- ${e}`),
                     ""
                   );
                 }
