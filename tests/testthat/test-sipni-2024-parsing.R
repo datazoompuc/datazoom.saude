@@ -95,3 +95,20 @@ test_that("load_vaccines() routes year >= 2024 without data to load_pni_2024() a
   res_pt <- load_vaccines(year = 2024, state = "AC", strategy = "Rotina", product = "BCG - BCG", language = "pt")
   expect_named(res_pt, c("estado", "ano", "cod_munic", "nome_munic", "estrategia", "produto", "mes", "dose", "quantidade"))
 })
+
+test_that("pni_2024_field_value() selects numeric fields by number and text fields by text", {
+  # "Ano Vacina" is numeric: a text-only value selects nothing in the dashboard
+  expect_equal(
+    pni_2024_field_value("2024", 2024),
+    list(qText = "2024", qIsNumeric = TRUE, qNumber = 2024)
+  )
+  # Qlik reports "NaN" as the number of text values
+  expect_equal(pni_2024_field_value("AC", "NaN"), list(qText = "AC"))
+  expect_equal(pni_2024_field_value("Rotina", NULL), list(qText = "Rotina"))
+})
+
+test_that("pni_2024_check_selected() stops unless exactly one value is selected", {
+  expect_true(pni_2024_check_selected(1L, "Ano Vacina", "2024"))
+  expect_error(pni_2024_check_selected(0L, "Ano Vacina", "2024"), "did not take effect")
+  expect_error(pni_2024_check_selected(NULL, "Ano Vacina", "2024"), "did not take effect")
+})

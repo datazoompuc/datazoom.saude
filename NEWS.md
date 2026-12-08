@@ -1,5 +1,7 @@
 # datazoom.saude (development version)
 
+* `load_vaccines()` fixes the automated retrieval from `2024` onwards, which returned the doses of every year available in the DATASUS dashboard (2023 to present) added together and labelled as the requested year. The year was sent to the dashboard as text, which is accepted but selects nothing in a numeric field. It is now sent as a number, and the function stops if any of its selections (year, state, strategy, product) does not take effect. This path was never part of a CRAN release; results obtained with the development version should be downloaded again.
+
 * `load_mortality()` fixes two bugs in the SIM cleaning:
   * Underlying causes with 3 characters (ICD-10 categories with no subdivision, such as `R99`, `I10` and `C61`) were padded as letter + `0` + digits, creating codes that do not exist and sometimes belong to another disease (`C61`, prostate cancer, became `C061`, mouth). They are now kept as published. A non-digit 4th character (the `X` filler some years use) is dropped.
   * In the `IDADE` field, unit `0` was documented as "unknown age" and `idade_anos` was `NA` for it. It means minutes (values such as `001`, `010`, `030`), so `idade_anos` is now `"0"`, which adds about 2,500 deaths per year to those under one year. Unknown age is unit `9`. With this, deaths under one year in the general file match the `infant` (DOINF) file exactly (30,020 in 2024).
