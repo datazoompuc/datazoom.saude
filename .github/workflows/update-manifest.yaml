@@ -50,8 +50,15 @@ jobs:
             CHECK_FLAG="--check-all"
           fi
 
+          # sipni_2024 is skipped on GitHub-hosted runners: the dashboard's
+          # load balancer (infoms.saude.gov.br) answers them with HTTP 403,
+          # regardless of request headers or retries (issue #99). Its manifest
+          # row is left as is. Remove --skip once this job runs from a machine
+          # the dashboard accepts.
+          SKIP_FLAG="--skip sipni_2024"
+
           set +e
-          Rscript --vanilla actions/scripts/build_manifest.R $CHECK_FLAG
+          Rscript --vanilla actions/scripts/build_manifest.R $CHECK_FLAG $SKIP_FLAG
           EXIT_CODE=$?
           set -e
 
