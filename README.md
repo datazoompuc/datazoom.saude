@@ -853,7 +853,10 @@ harmonization, and standardization steps.
 
 The dashboard opens with the filter **“Transcrição de Caderneta: Não”**
 already applied, which leaves out doses transcribed from vaccination
-cards. Keep it: the downloaded file follows this filter.
+cards. **Remove this filter** before downloading (click the **×** on its
+tag in the selection bar): the automated retrieval includes the
+transcribed doses, and the downloaded file only matches it without this
+filter.
 
 3.  Switch to the **“Tabelas”** tab.
 

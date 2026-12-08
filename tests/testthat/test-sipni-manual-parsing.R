@@ -139,7 +139,8 @@ test_that("load_vaccines() picks the parser from the file layout, also for 2023"
 
 test_that("load_vaccines() reads a real export of the DATASUS dashboard", {
   # Downloaded from the dashboard with "Baixar Dados": AC, 2024, Rotina,
-  # "14 - vacina febre amarela", with "Tipo de Dose" added and all rows expanded
+  # "14 - vacina febre amarela", without the default "Transcrição de
+  # Caderneta" filter, with "Tipo de Dose" added and all rows expanded
   fixture <- testthat::test_path("fixtures", "sipni_dashboard_ac_2024_fa.xlsx")
 
   res <- load_vaccines(
@@ -148,14 +149,15 @@ test_that("load_vaccines() reads a real export of the DATASUS dashboard", {
   )
 
   expect_named(res, pni_cols)
-  expect_equal(nrow(res), 91 * 12)
+  expect_equal(nrow(res), 101 * 12)
   expect_equal(unique(as.character(res$state)), "AC")
   expect_equal(length(unique(res$munic_code)), 22)
   expect_false(anyNA(res$munic_code))
   expect_equal(as.character(res$munic_name[1]), "acrelândia")
   expect_equal(as.numeric(res$munic_code[1]), 120001)
   expect_equal(unique(as.character(res$month)), tolower(month.name))
-  expect_setequal(unique(as.character(res$dose)), c("D1", "DU", "REF", "REV"))
-  # Same total as the dashboard shows for this selection
-  expect_equal(sum(res$quantity), 38295)
+  expect_setequal(unique(as.character(res$dose)), c("D1", "D2", "DU", "REF", "REV", "Adicional"))
+  # Same total as the dashboard shows for this selection, and as the
+  # automated retrieval returns
+  expect_equal(sum(res$quantity), 39870)
 })
