@@ -21,6 +21,11 @@ SIPNI_2024_REQUIRED_FIELDS <- c(
   "Tipo de Dose"
 )
 
+SIPNI_2024_USER_AGENT <- paste(
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+  "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+)
+
 sipni_2024_raw_to_text <- function(x, max_bytes) {
   if (is.null(x) || length(x) == 0) return("")
   x <- x[x != as.raw(0)]
@@ -100,7 +105,20 @@ resolve_sipni_2024 <- function(rows) {
   }
 
   h <- curl::new_handle(cookiefile = "", followlocation = TRUE, http_version = 2, timeout = 30)
-  curl::handle_setheaders(h, "User-Agent" = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
+  # Send the header set of a regular browser page load. A browser User-Agent
+  # alone was already being sent when the dashboard's load balancer started
+  # answering CI runners with 403 (issue #99).
+  curl::handle_setheaders(
+    h,
+    "User-Agent" = SIPNI_2024_USER_AGENT,
+    "Accept" = "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    "Accept-Language" = "pt-BR,pt;q=0.9,en-US;q=0.8,en;q=0.7",
+    "Upgrade-Insecure-Requests" = "1",
+    "Sec-Fetch-Dest" = "document",
+    "Sec-Fetch-Mode" = "navigate",
+    "Sec-Fetch-Site" = "none",
+    "Sec-Fetch-User" = "?1"
+  )
 
   r_entry <- sipni_2024_fetch_retry(entry_url, h)
   if (inherits(r_entry, "error")) {
@@ -151,7 +169,7 @@ resolve_sipni_2024 <- function(rows) {
 
   ws <- websocket::WebSocket$new(
     ws_url,
-    headers = list(Cookie = cookie_hdr, Origin = base_url, "User-Agent" = "Mozilla/5.0"),
+    headers = list(Cookie = cookie_hdr, Origin = base_url, "User-Agent" = SIPNI_2024_USER_AGENT),
     autoConnect = FALSE
   )
   on.exit(try(ws$close(), silent = TRUE), add = TRUE)
