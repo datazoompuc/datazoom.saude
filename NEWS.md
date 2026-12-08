@@ -1,5 +1,11 @@
 # datazoom.saude (development version)
 
+* `load_vaccines()` with a manually downloaded file (`data`):
+  * The parser is now chosen from the layout of the file instead of the year. `2023` is published both by the legacy SI-PNI Web portal and by the new DATASUS dashboard, and a legacy `2023` file used to fail.
+  * Files from the new dashboard now return the same nine columns as the automated retrieval, including `munic_code`. Months are full English names (`"january"`) instead of Portuguese abbreviations (`"jan"`), `product` is the value given in the argument, and the leading code is removed from `munic_name`.
+  * Dose types of files from the new dashboard are now mapped correctly. Every label containing "Dose" (such as "2ª Dose" or "Dose Adicional") was returned as `"D1"`.
+  * A legacy file without `dose`, or with a `dose` that does not match the number of columns in the file, now stops with a clear message.
+
 * `load_mortality()` fixes two bugs in the SIM cleaning:
   * Underlying causes with 3 characters (ICD-10 categories with no subdivision, such as `R99`, `I10` and `C61`) were padded as letter + `0` + digits, creating codes that do not exist and sometimes belong to another disease (`C61`, prostate cancer, became `C061`, mouth). They are now kept as published. A non-digit 4th character (the `X` filler some years use) is dropped.
   * In the `IDADE` field, unit `0` was documented as "unknown age" and `idade_anos` was `NA` for it. It means minutes (values such as `001`, `010`, `030`), so `idade_anos` is now `"0"`, which adds about 2,500 deaths per year to those under one year. Unknown age is unit `9`. With this, deaths under one year in the general file match the `infant` (DOINF) file exactly (30,020 in 2024).

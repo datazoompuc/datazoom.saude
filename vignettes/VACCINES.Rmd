@@ -42,12 +42,13 @@ The `load_vaccines` function offers the following parameters:
       * Note: If set to `NULL`, a selection menu will appear.
       
   5. **dose**: A character vector indicating the dose categories that were selected when downloading the data.
-      * This argument is **only required when using manually downloaded files** up to 2023.
+      * This argument is **only required for files downloaded manually from the legacy SI-PNI Web system** (`1994`–`2023`), which does not label its dose columns. It is not needed for files downloaded from the new DATASUS dashboard.
         * The values must correspond to the **“Dose”** filter used (e.g., `"D1"`, `c("D1", "2")`, `"Única"`, etc.).
       
   6. **data**: Optional path to a local `.xls` or `.xlsx` file downloaded manually.
       * If provided, `load_vaccines()` will **skip HTTP retrieval** and only perform data cleaning and harmonization.
       * This argument is **optional for all years**: when it is omitted, the data are retrieved automatically.
+      * The file may come from the legacy SI-PNI Web system or from the new DATASUS dashboard. The layout is detected automatically from the file, so a `2023` file is accepted from either source.
 
   7. **language**: A string indicating the desired language of variable names and labels.
       * Accepts `"eng"` (default) for English or ``"pt"`` for Portuguese.
@@ -63,7 +64,7 @@ The function supports **two distinct data ingestion modes**, depending on the av
      - `2024`–present: via direct Qlik Engine queries to the new DATASUS interactive dashboard (`infoms.saude.gov.br`).
   2. **Manual data ingestion** (optional), where the user downloads the data directly from the official DATASUS dashboard and provides it via `data`, in which case the function performs only cleaning, harmonization, and standardization.
 
-Both modes produce a **fully harmonized output**, consistent with the historical SI-PNI data structure.
+Both modes produce a **fully harmonized output**, consistent with the historical SI-PNI data structure: the same nine columns (state, year, municipality code, municipality name, strategy, product, month, dose and quantity), whatever the year and the source of the data.
 
 ### 1. Automated retrieval (1994 - present)
 
@@ -110,12 +111,12 @@ This approach can be useful when:
 
 5. Below the table, locate the section **“Exportar Para o Formato”** and click on the first icon (`.xls`) to download the data.
 
-6. Provide the downloaded file to `load_vaccines()` using the `data` argument.
+6. Provide the downloaded file to `load_vaccines()` using the `data` argument, together with the `dose` argument listing every dose category selected in step 2.
 
 
-### 2.2. Manual download (2024 - present)
+### 2.2. Manual download (2023 - present)
 
-From **2024 onwards**, vaccination data are published through the new DATASUS interactive dashboard (`infoms.saude.gov.br`). Although `load_vaccines()` retrieves these data automatically, users may also choose to **manually download the `.xlsx` file and provide it via the `data` argument**.
+From **2023 onwards**, vaccination data are published through the new DATASUS interactive dashboard (`infoms.saude.gov.br`); `2023` is available in both systems. Although `load_vaccines()` retrieves these data automatically, users may also choose to **manually download the `.xlsx` file and provide it via the `data` argument**.
 
 In this case, `load_vaccines()` will perform only the cleaning, harmonization, and standardization steps.
 
@@ -138,6 +139,7 @@ In this case, `load_vaccines()` will perform only the cleaning, harmonization, a
 4. In the table configuration:
 
   * Add the variable **“Tipo Dose”** (at the left side) to the table.
+  * Keep the municipality and the months (`jan` to `dez`) in the table.
   * Expand all rows to display the full table.
 
 5. Click **“Baixar Dados”** and save the file in `.xlsx` format.
@@ -191,7 +193,7 @@ data_flu_acre <- load_vaccines(
   state = "AC",
   strategy = "Bloqueio",
   product = "Influenza Trivalente - FLU3V",
-  dose = c("D1", "DU", "REV", "DI"), # required for data up to 2022
+  dose = c("D1", "DU", "REV", "DI"), # required for files from the legacy SI-PNI Web system
   data = "C:/path/to/downloaded_file.xls", #.xls
   language = "eng"
 )
@@ -202,7 +204,7 @@ data_flu_mg <- load_vaccines(
   state = "MG",
   strategy = "Bloqueio",
   product = "Influenza Trivalente - FLU3V",
-  dose = NULL, # not required for data 2023 onwards
+  dose = NULL, # not required for files from the new DATASUS dashboard
   data = "C:/path/to/downloaded_file.xlsx", #.xlsx
   language = "pt"
 )
