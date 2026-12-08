@@ -17,27 +17,23 @@ expected <- old %>%
 expected$available_time[expected$dataset == "datasus_sinasc"] <- "1996-2024"
 expected$available_time[expected$dataset == "datasus_po"] <- "2013-2026"
 
-# 2. SIM (DOFET, DOEXT, DOINF, DOMAT)
-sim_2025 <- c("datasus_sim_dofet", "datasus_sim_doext", "datasus_sim_doinf", "datasus_sim_domat")
-expected$available_time[expected$dataset %in% sim_2025] <- "1996-2025"
-
-# 3. CNES
+# 2. CNES
 cnes_2007 <- c("datasus_cnes_hb", "datasus_cnes_ep", "datasus_cnes_rc", "datasus_cnes_in", "datasus_cnes_ef", "datasus_cnes_gm")
 expected$available_time[expected$dataset %in% cnes_2007] <- "2007-2026"
-expected$available_time[expected$dataset == "datasus_cnes_ee"] <- "2007-2019, 2021"
+expected$available_time[expected$dataset == "datasus_cnes_ee"] <- "2007-2019, 2021, 2026"
 
-# 4. SIHSUS
+# 3. SIHSUS
 expected$available_time[expected$dataset %in% c("datasus_sih_rd", "datasus_sih_rj", "datasus_sih_sp")] <- "2008-2026"
 expected$available_time[expected$dataset == "datasus_sih_er"] <- "2011-2026"
 
-# 5. SIASUS
+# 4. SIASUS
 expected$available_time[expected$dataset == "datasus_siasus_ab"] <- "2008-2017, 2025"
 expected$available_time[expected$dataset == "datasus_siasus_pa"] <- "2008-2026"
 expected$available_time[expected$dataset == "datasus_siasus_ps"] <- "2012-2026"
 expected$available_time[expected$dataset %in% c("datasus_siasus_abo", "datasus_siasus_acf")] <- "2014-2026"
 expected$available_time[expected$dataset == "datasus_siasus_sad"] <- "2012-2018"
 
-# 6. SI-PNI Web URL added post-migration
+# 5. SI-PNI Web URL added post-migration
 po_idx <- which(expected$survey == "datasus" & expected$dataset == "datasus_po")
 sipni_row <- tibble::tibble(
   survey = c("datasus", "datasus"),
@@ -55,17 +51,28 @@ expected <- dplyr::bind_rows(
   expected[(po_idx + 1):nrow(expected), ]
 )
 
+# The manifest refresh robot may rewrite datasets_link.csv in a different row
+# order, so rows are compared by key (survey, dataset), not by position.
+sort_by_key <- function(x) {
+  x <- as.data.frame(x)
+  x <- x[order(x$survey, x$dataset, method = "radix"), , drop = FALSE]
+  rownames(x) <- NULL
+  x
+}
+
 test_that("datasets_link() reproduces the pre-migration table", {
   clear_manifest_cache()
   new <- datasets_link()
 
   expect_identical(names(new), names(expected))
-  expect_identical(as.data.frame(new), as.data.frame(expected))
+  expect_identical(nrow(unique(new[, c("survey", "dataset")])), nrow(new))
+  expect_identical(sort_by_key(new), sort_by_key(expected))
 })
 
 test_that("datasets_link() filters by source and dataset", {
   sih <- datasets_link(source = "datasus_sih")
-  expect_identical(sih$dataset, expected$dataset[expected$survey == "datasus_sih"])
+  expect_setequal(sih$dataset, expected$dataset[expected$survey == "datasus_sih"])
+  expect_identical(nrow(sih), sum(expected$survey == "datasus_sih"))
 
   one <- datasets_link(source = "datasus", dataset = "datasus_sinasc")
   expect_equal(nrow(one), 1)
