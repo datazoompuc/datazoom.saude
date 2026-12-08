@@ -523,7 +523,7 @@ group.
 
 ------------------------------------------------------------------------
 
-The `load_outpacient_procedures` function offers the following
+The `load_outpatient_procedures` function offers the following
 parameters:
 
 1.  **dataset**: Specifies the SIASUS dataset to download:
@@ -532,18 +532,23 @@ parameters:
       (Procedimentos Ambulatoriais). Contains records of approved
       outpatient procedures across all specialties. This is the most
       comprehensive SIASUS dataset and is often used for general
-      outpatient service analysis. (since Jul/1994 to present)
-    - `"bariatric_surgery"` – Pre-Bariatric Surgery (Pré Cirurgia
-      Bariátrica). Records related to bariatric surgery procedures
-      performed in outpatient settings. (Jan/2008 to Mar/2013)
-    - `"bariatric_surgery_follow_up"` – Bariatric Surgery Follow-Up
-      (Acompanhamento Bariátrico). Includes follow-up care for patients
-      who have undergone bariatric surgery, focusing on long-term
-      monitoring and outcomes. (since Apr/2013 to present)
+      outpatient service analysis. (since Jan/2008 to present; DATASUS
+      publishes the 1994-2007 files in a separate folder that this
+      function does not read)
+    - `"bariatric_surgery"` – Bariatric Surgery Follow-Up, original
+      layout (Acompanhamento à Cirurgia Bariátrica, AB).
+      Multiprofessional follow-up of patients after bariatric surgery.
+      (Jan/2008 to Apr/2017 and Jan/2025 to Jul/2025; only some states
+      have files: 2 to 8 per year until 2017 and 16 in 2025)
+    - `"bariatric_surgery_follow_up"` – Bariatric Surgery Follow-Up,
+      newer layout (Acompanhamento Bariátrico, ABO). The same
+      multiprofessional follow-up after bariatric surgery, in a file
+      layout with more variables. (since Jan/2014 to present; only some
+      states have files: 10 to 16 per year)
     - `"fistula_confection"` – Vascular Access for Dialysis (Fístula
       Arteriovenosa). Documents procedures involving the creation or
       maintenance of arteriovenous fistulas, essential for hemodialysis
-      treatment. (since Jun/2014 to present)
+      treatment. (since Aug/2014 to present)
     - `"diverse_reports"` – Miscellaneous Specialized Procedures (Laudos
       Diversos) Covers less frequent or highly specialized outpatient
       procedures not classified in other datasets. (since Jan/2008 to
@@ -555,19 +560,20 @@ parameters:
     - `"nephrology"` – Nephrology / Dialysis (Nefrologia) Contains
       outpatient nephrology procedures, particularly related to the care
       and monitoring of patients with chronic kidney disease. (Jan/2008
-      to Out/2024)
+      to Oct/2014)
     - `"dialytic_treatment"` – Dialysis Treatment (Tratamento Dialítico)
       Includes outpatient dialysis treatment sessions for patients with
-      kidney failure. (since Jun/2014 to present)
+      kidney failure. (since Aug/2014 to present)
     - `"psychosocial"` – RAAS Psychosocial Care (RAAS Psicossocial) Part
       of the Specialized Outpatient Mental Health Services. Records care
       provided through Psychosocial Care Centers (CAPS), including
       treatments for severe mental disorders and substance use. (since
-      Jan/2013 to present)
+      Nov/2012 to present; only 7 states in Nov and Dec/2012)
     - `"home_care"` – RAAS Home Care (RAAS Atenção Domiciliar) Focuses
       on outpatient care provided at patients’ homes, often involving
       chronic condition management, palliative care, and
-      multi-professional follow-ups. (since Nov/2012 to present)
+      multi-professional follow-ups. (Apr/2012 to Oct/2018; fewer states
+      over time: 5 in 2017, 3 in 2018 and only Maranhão from Jul/2018)
 
 2.  **time_period**: a numeric value or vector indicating the year(s) of
     the data to be downloaded. For example, `2020` or `2015:2020`.
@@ -710,6 +716,11 @@ The `load_vaccines` function offers the following parameters:
     `"Hepatite B - HB"`).
     - The valid options for product depend strictly on the chosen
       **strategy**.
+    - From `2024` onwards, both the legacy names above and the names
+      used by the new DATASUS dashboard (e.g.,
+      `"87 - vacina covid-19-RNAm, Pfizer (Comirnaty)"`) are accepted.
+      Legacy names are converted automatically, and the value is checked
+      against the options available in the dashboard.
     - Note: If set to `NULL`, a selection menu will appear.
 5.  **dose**: A character vector indicating the dose categories that
     were selected when downloading the data.
@@ -721,8 +732,8 @@ The `load_vaccines` function offers the following parameters:
     manually.
     - If provided, `load_vaccines()` will **skip HTTP retrieval** and
       only perform data cleaning and harmonization.
-    - This argument is optional for data up to 2023, but **required for
-      data from 2024 onwards**.
+    - This argument is **optional for all years**: when it is omitted,
+      the data are retrieved automatically.
 7.  **language**: A string indicating the desired language of variable
     names and labels.
     - Accepts `"eng"` (default) for English or `"pt"` for Portuguese.
@@ -851,8 +862,10 @@ harmonization, and standardization steps.
 If you are unsure of the exact strings for `strategy` or `product`, you
 can run the function providing only the `year` and `state`. The function
 will provide an interactive menu in the R console for you to choose from
-valid combinations. (The interactive mode is only valid for data between
-`1994` and `2022`)
+valid combinations. The menu is available for all years, only in
+interactive R sessions, and lists the legacy SI-PNI strategy and product
+names; from `2024` onwards the chosen names are converted automatically
+to the ones used by the new dashboard.
 
 ------------------------------------------------------------------------
 
@@ -879,25 +892,34 @@ data_bcg_sp <- load_vaccines(
   language = "pt"
 )
 
+# Download data for Yellow Fever from the new DATASUS dashboard (Routine strategy) - State of Acre, 2024
+data_fa_acre_2024 <- load_vaccines(
+  year = 2024,
+  state = "AC",
+  strategy = "Rotina",
+  product = "Febre amarela - FA",
+  language = "eng"
+)
+
 # Download data for Trivalent Influenza using a manually downloaded file (Blockade strategy) - State of Acre, 2018
-data_fa_acre <- load_vaccines(
+data_flu_acre <- load_vaccines(
   year = 2018,
   state = "AC",
   strategy = "Bloqueio",
   product = "Influenza Trivalente - FLU3V",
-  doses = c("D1", "DU", "REV", "DI"), # required for data up to 2022
+  dose = c("D1", "DU", "REV", "DI"), # required for data up to 2022
   data = "C:/path/to/downloaded_file.xls", #.xls
   language = "eng"
 )
 
 # Download data for Trivalent Influenza using a manually downloaded file (Blockade strategy) - State of Minas Gerais, 2024
-data_fa_acre <- load_vaccines(
+data_flu_mg <- load_vaccines(
   year = 2024,
   state = "MG",
   strategy = "Bloqueio",
   product = "Influenza Trivalente - FLU3V",
-  doses = NULL, # not required for data 2023 onwards
-  data = "C:/path/to/downloaded_file.xls", #.xls
+  dose = NULL, # not required for data 2023 onwards
+  data = "C:/path/to/downloaded_file.xlsx", #.xlsx
   language = "pt"
 )
 
@@ -912,21 +934,23 @@ data_interactive <- load_vaccines(
 
 **Technical Note:**
 
-1.  Automated retrieval relies on the legacy SI-PNI Web system and is
-    subject to instability, timeouts, and unexpected failures on the
-    DATASUS side.
-2.  For recent years (2024 onwards), manual download via the DATASUS
-    dashboard is the supported data source.
+1.  Automated retrieval relies on the legacy SI-PNI Web system
+    (`1994`–`2023`) and on the new DATASUS interactive dashboard (`2024`
+    onwards). Both are subject to instability, timeouts, and unexpected
+    failures on the DATASUS side.
+2.  Manual download remains available for all years as an alternative
+    when the automated retrieval fails.
 3.  Regardless of the ingestion mode, `load_vaccines()` always returns a
     harmonized dataset with consistent variable names, dose categories,
     and structure.
 
 **Important:** For the automated retrieval mode, please be aware that
-the **SI-PNI** website
+both the legacy **SI-PNI** website
 (*<https://sipni.datasus.gov.br/si-pni-web/faces/relatorio/consolidado/dosesAplicadasMensal.jsf>*)
-can experience temporary server-side instability. The function includes
-built-in retries to handle connection resets. If the function fails, it
-is recommended to wait a few minutes and try again.
+and the new DATASUS dashboard (`infoms.saude.gov.br`) can experience
+temporary server-side instability. The function includes built-in
+retries to handle connection failures. If the function fails, it is
+recommended to wait a few minutes and try again.
 
 <br>
 
@@ -966,10 +990,10 @@ To cite `datazoom.saude` in publications, run
 `citation("datazoom.saude")` in R, or use:
 
 > Tavares Regadas L, Laport Santos L, B. A. de Souza VA (2026).
-> *datazoom.saude: Download Brazilian Public Health
-> Microdata from DATASUS*. Data Zoom, Department of Economics,
-> Pontifical Catholic University of Rio de Janeiro (PUC-Rio). R package
-> version 0.1.1. <https://CRAN.R-project.org/package=datazoom.saude>
+> *datazoom.saude: Download Brazilian Public Health Microdata from
+> DATASUS*. Data Zoom, Department of Economics, Pontifical Catholic
+> University of Rio de Janeiro (PUC-Rio). R package version 0.1.1.
+> <https://CRAN.R-project.org/package=datazoom.saude>
 
 A BibTeX entry for LaTeX users is:
 
