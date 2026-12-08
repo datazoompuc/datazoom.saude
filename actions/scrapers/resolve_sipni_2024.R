@@ -52,6 +52,30 @@ sipni_2024_failed_evidence <- function(resp, fetch_error = NULL, max_body_chars 
   ), collapse = "\n")
 }
 
+# Fetch with retry and linear backoff. The dashboard sits behind an AWS
+# load balancer/WAF that occasionally answers CI runners with a transient
+# 403 (or a 429/5xx), so a single refused request must not fail the resolver.
+# Returns the last curl response, or the last error condition if no HTTP
+# response was ever received -- callers keep their own status handling.
+sipni_2024_fetch_retry <- function(url, handle, attempts = 4L, wait = 10,
+                                   fetch = curl::curl_fetch_memory, sleep = Sys.sleep) {
+  retryable <- function(status) status %in% c(403L, 408L, 429L) || status >= 500L
+  res <- NULL
+  for (attempt in seq_len(attempts)) {
+    res <- tryCatch(fetch(url, handle = handle), error = function(e) e)
+    if (!inherits(res, "error") && !retryable(res$status_code)) return(res)
+    if (attempt < attempts) {
+      why <- if (inherits(res, "error")) conditionMessage(res) else paste("HTTP", res$status_code)
+      message(sprintf(
+        "resolve_sipni_2024(): %s -> %s (attempt %d/%d); retrying in %ds",
+        url, why, attempt, attempts, as.integer(wait * attempt)
+      ))
+      sleep(wait * attempt)
+    }
+  }
+  res
+}
+
 resolve_sipni_2024 <- function(rows) {
   if (is.null(rows) || nrow(rows) == 0) {
     stop("resolve_sipni_2024(): no manifest rows tagged resolver == 'sipni_2024'")
@@ -78,7 +102,7 @@ resolve_sipni_2024 <- function(rows) {
   h <- curl::new_handle(cookiefile = "", followlocation = TRUE, http_version = 2, timeout = 30)
   curl::handle_setheaders(h, "User-Agent" = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
 
-  r_entry <- tryCatch(curl::curl_fetch_memory(entry_url, handle = h), error = function(e) e)
+  r_entry <- sipni_2024_fetch_retry(entry_url, h)
   if (inherits(r_entry, "error")) {
     stop("resolve_sipni_2024(): could not reach ", entry_url, "\n", sipni_2024_failed_evidence(NULL, conditionMessage(r_entry)))
   }
@@ -111,7 +135,7 @@ resolve_sipni_2024 <- function(rows) {
     stop("resolve_sipni_2024(): could not determine Qlik App ID from manifest or mashup JS")
   }
 
-  r_csrf <- tryCatch(curl::curl_fetch_memory(paste0(base_url, "/qps/csrftoken"), handle = h), error = function(e) e)
+  r_csrf <- sipni_2024_fetch_retry(paste0(base_url, "/qps/csrftoken"), h)
   if (inherits(r_csrf, "error")) {
     stop("resolve_sipni_2024(): failed to fetch /qps/csrftoken\n", sipni_2024_failed_evidence(NULL, conditionMessage(r_csrf)))
   }
