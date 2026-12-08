@@ -13,12 +13,12 @@
 
 # FRAGILE: column headers of the dashboard export depend on the upstream
 # pivot table (SEIDIGI_DEMAS_VACINACAO_CALENDARIO_NACIONAL_OCORRENCIA). Older
-# exports used the "... Ocorrência" headers.
+# exports used the "... Ocorrencia" headers (with a circumflex on the e).
 PNI_MANUAL_COLS <- list(
-  state      = c("UF Ocorrência", "UF"),
-  munic_code = c("Cód. Município", "Cód. Município Ocorrência"),
-  munic_name = c("Município Ocorrência", "Município"),
-  product    = c("Abreviação Vacina", "ABV Vacina"),
+  state      = c("UF Ocorr\u00eancia", "UF"),
+  munic_code = c("C\u00f3d. Munic\u00edpio", "C\u00f3d. Munic\u00edpio Ocorr\u00eancia"),
+  munic_name = c("Munic\u00edpio Ocorr\u00eancia", "Munic\u00edpio"),
+  product    = c("Abrevia\u00e7\u00e3o Vacina", "ABV Vacina"),
   dose       = c("Tipo de Dose", "Tipo Dose")
 )
 
@@ -100,7 +100,7 @@ pni_after_2023 <- function(year, state, strategy, product, data) {
   if (is.na(i_munic) || is.na(i_dose) || length(month_idx) == 0) {
     stop(
       "The file does not look like an export of the DATASUS vaccination dashboard. ",
-      "Expected a municipality column (\"Município\"), a dose column (\"Tipo de Dose\") ",
+      "Expected a municipality column (\"Munic\u00edpio\"), a dose column (\"Tipo de Dose\") ",
       "and monthly columns (\"jan\" to \"dez\"). Columns found: ",
       paste(names(raw), collapse = ", "),
       call. = FALSE
