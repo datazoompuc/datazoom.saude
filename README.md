@@ -851,6 +851,10 @@ harmonization, and standardization steps.
 
 (Do not apply any additional filters)
 
+The dashboard opens with the filter **“Transcrição de Caderneta: Não”**
+already applied, which leaves out doses transcribed from vaccination
+cards. Keep it: the downloaded file follows this filter.
+
 3.  Switch to the **“Tabelas”** tab.
 
 4.  In the table configuration:
