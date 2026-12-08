@@ -27,11 +27,14 @@ For 2024 onwards, both legacy names (e.g., "BCG - BCG") and new dashboard names
 (e.g., "87 - vacina covid-19-RNAm, Pfizer (Comirnaty)") are accepted. If NULL and in an interactive session, a menu will appear.}
 
 \item{dose}{A character vector indicating the dose categories that were selected when downloading the data.
-This argument is only required when using manually downloaded files up to 2022.}
+This argument is only required for files downloaded manually from the legacy SI-PNI Web
+portal (1994-2023), which does not label its dose columns. It is ignored for files
+downloaded from the new DATASUS dashboard.}
 
 \item{data}{An optional path to a local Excel (.xls/.xlsx) file downloaded manually from
-the official DATASUS vaccination dashboard. If provided, automated retrieval is skipped and
-the function performs only data cleaning and harmonization.}
+the legacy SI-PNI Web portal (1994-2023) or from the new DATASUS vaccination dashboard
+(2023 onwards). The file layout is detected automatically. If provided, automated retrieval
+is skipped and the function performs only data cleaning and harmonization.}
 
 \item{language}{A string indicating the desired language for variable names and labels.
 Accepts "eng" (default) or "pt".}

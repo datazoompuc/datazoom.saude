@@ -20,10 +20,13 @@
 #' For 2024 onwards, both legacy names (e.g., "BCG - BCG") and new dashboard names
 #' (e.g., "87 - vacina covid-19-RNAm, Pfizer (Comirnaty)") are accepted. If NULL and in an interactive session, a menu will appear.
 #' @param dose A character vector indicating the dose categories that were selected when downloading the data.
-#' This argument is only required when using manually downloaded files up to 2022.
+#' This argument is only required for files downloaded manually from the legacy SI-PNI Web
+#' portal (1994-2023), which does not label its dose columns. It is ignored for files
+#' downloaded from the new DATASUS dashboard.
 #' @param data An optional path to a local Excel (.xls/.xlsx) file downloaded manually from
-#' the official DATASUS vaccination dashboard. If provided, automated retrieval is skipped and
-#' the function performs only data cleaning and harmonization.
+#' the legacy SI-PNI Web portal (1994-2023) or from the new DATASUS vaccination dashboard
+#' (2023 onwards). The file layout is detected automatically. If provided, automated retrieval
+#' is skipped and the function performs only data cleaning and harmonization.
 #' @param language A string indicating the desired language for variable names and labels.
 #' Accepts "eng" (default) or "pt".
 #'
@@ -290,20 +293,23 @@ load_vaccines <- function(year,
 
   } else if (!is.null(param$data)) {
 
-    if (year < 2023) {
-      dat <- load_pni(year = param$year,
-                      state = param$state,
-                      strategy = strategy,
-                      product = product,
-                      dose = param$dose,
-                      data = param$data,
-                      language = language)
-    } else {
+    # 2023 is published both by the legacy portal and by the new dashboard,
+    # so the parser is chosen from the file layout, not from the year
+    raw_file <- pni_read_manual_file(param$data)
+
+    if (pni_manual_layout(raw_file) == "dashboard") {
       dat <- pni_after_2023(year = param$year,
                             state = param$state,
                             strategy = strategy,
                             product = product,
-                            data = param$data)
+                            data = raw_file)
+    } else {
+      dat <- pni_manual_legacy(dat = raw_file,
+                               year = param$year,
+                               state = param$state,
+                               strategy = strategy,
+                               product = product,
+                               dose = param$dose)
     }
 
   } else {
