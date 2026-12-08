@@ -146,7 +146,7 @@ pni_after_2023 <- function(year, state, strategy, product, data) {
     munic_name = stringr::str_to_lower(stringr::str_remove(munic_raw, "^[0-9]+\\s*-\\s*")),
     strategy   = strategy,
     product    = product,
-    dose       = pni_2024_map_dose(raw[[i_dose]])
+    dose       = as.character(raw[[i_dose]])
   )
 
   dat_long <- tidyr::pivot_longer(
@@ -162,7 +162,5 @@ pni_after_2023 <- function(year, state, strategy, product, data) {
   dat_long$quantity <- suppressWarnings(as.numeric(qty))
   dat_long$month <- pni_2024_map_month(dat_long$month)
 
-  pni_sum_duplicated_doses(
-    dat_long[, c("state", "year", "munic_code", "munic_name", "strategy", "product", "month", "dose", "quantity")]
-  )
+  dat_long[, c("state", "year", "munic_code", "munic_name", "strategy", "product", "month", "dose", "quantity")]
 }

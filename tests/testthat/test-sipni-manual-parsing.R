@@ -44,10 +44,11 @@ test_that("pni_after_2023() returns the same 9 columns as the automated retrieva
   # product comes from the argument, as in the automated retrieval
   expect_equal(unique(res$product), "Febre amarela - FA")
   expect_equal(unique(res$month), tolower(month.name))
-  expect_equal(unique(res$dose), c("D1", "D2", "DU"))
+  # Dose names are kept as the dashboard publishes them
+  expect_equal(unique(res$dose), c("1 - 1\u00aa Dose", "2 - 2\u00aa Dose", "9 - \u00danica"))
   # "-" marks an empty cell
-  expect_equal(unique(res$quantity[res$dose == "D2"]), 0)
-  expect_equal(unique(res$quantity[res$dose == "DU"]), 7)
+  expect_equal(unique(res$quantity[res$dose == "2 - 2\u00aa Dose"]), 0)
+  expect_equal(unique(res$quantity[res$dose == "9 - \u00danica"]), 7)
 })
 
 test_that("pni_after_2023() accepts the older headers and a municipality code column", {
@@ -127,7 +128,7 @@ test_that("load_vaccines() picks the parser from the file layout, also for 2023"
     data = dashboard_file
   )
   expect_named(res_dash, pni_cols)
-  expect_equal(unique(res_dash$dose), c("D1", "D2", "DU"))
+  expect_equal(unique(as.character(res_dash$dose)), c("1 - 1\u00aa Dose", "2 - 2\u00aa Dose", "9 - \u00danica"))
   expect_equal(unique(res_dash$munic_code), c(120001, 120005))
 
   # Legacy file without `dose` fails with a clear message
@@ -156,7 +157,10 @@ test_that("load_vaccines() reads a real export of the DATASUS dashboard", {
   expect_equal(as.character(res$munic_name[1]), "acrelândia")
   expect_equal(as.numeric(res$munic_code[1]), 120001)
   expect_equal(unique(as.character(res$month)), tolower(month.name))
-  expect_setequal(unique(as.character(res$dose)), c("D1", "D2", "DU", "REF", "REV", "Adicional"))
+  # The 10 dose types of the file, with the names the dashboard gives them
+  expect_equal(length(unique(as.character(res$dose))), 10L)
+  expect_true(all(c("1 - 1\u00aa Dose", "8 - Dose", "9 - \u00danica", "6 - 1\u00ba Refor\u00e7o", "38 - Refor\u00e7o") %in% res$dose))
+  expect_equal(anyDuplicated(res[c("munic_code", "month", "dose")]), 0L)
   # Same total as the dashboard shows for this selection, and as the
   # automated retrieval returns
   expect_equal(sum(res$quantity), 39870)

@@ -4,11 +4,8 @@
 * `load_vaccines()` with a manually downloaded file (`data`):
   * The parser is now chosen from the layout of the file instead of the year. `2023` is published both by the legacy SI-PNI Web portal and by the new DATASUS dashboard, and a legacy `2023` file used to fail.
   * Files from the new dashboard now return the same nine columns as the automated retrieval, including `munic_code`. Months are full English names (`"january"`) instead of Portuguese abbreviations (`"jan"`), `product` is the value given in the argument, and the leading code is removed from `munic_name`.
-  * Dose types of files from the new dashboard are now mapped correctly. Every label containing "Dose" (such as "2ª Dose" or "Dose Adicional") was returned as `"D1"`.
   * A legacy file without `dose`, or with a `dose` that does not match the number of columns in the file, now stops with a clear message.
-* `load_vaccines()` from `2024` onwards, in the automated retrieval:
-  * Doses transcribed from vaccination cards are now left out (`Transcrição de Caderneta: Não`), as the DATASUS dashboard does by default. The totals now match the dashboard and the files downloaded from it.
-* `load_vaccines()` now returns one row per municipality, month and dose for data from the new dashboard, in the automated retrieval and in manually downloaded files. Several dose types of the dashboard share one harmonized category (for example "1ª Dose" and "Dose" are both `"D1"`, and every booster is `"REF"`), which used to produce repeated rows; their quantities are now added together.
+* `load_vaccines()` now keeps the dose names of the source for data from the new DATASUS dashboard (`2024` onwards in the automated retrieval, and files downloaded from the dashboard): `"1 - 1ª Dose"`, `"8 - Dose"`, `"38 - Reforço"` and so on, instead of mapping them to the labels of the legacy portal (`"D1"`, `"REF"`). The mapping merged different dose types under one label, which produced repeated rows for the same municipality, month and dose. Data from the legacy SI-PNI Web portal (`1994`–`2023`) keep the labels of that portal.
 
 * `load_mortality()` fixes two bugs in the SIM cleaning:
   * Underlying causes with 3 characters (ICD-10 categories with no subdivision, such as `R99`, `I10` and `C61`) were padded as letter + `0` + digits, creating codes that do not exist and sometimes belong to another disease (`C61`, prostate cancer, became `C061`, mouth). They are now kept as published. A non-digit 4th character (the `X` filler some years use) is dropped.

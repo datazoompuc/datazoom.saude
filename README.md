@@ -730,6 +730,10 @@ The `load_vaccines` function offers the following parameters:
       from the new DATASUS dashboard.
       - The values must correspond to the **“Dose”** filter used (e.g.,
         `"D1"`, `c("D1", "2")`, `"Única"`, etc.).
+    - In the returned data, the `dose` column keeps the names used by
+      each source: the labels of the legacy system up to `2023` (e.g.,
+      `"D1"`, `"REF"`) and the dose types of the new dashboard from
+      `2024` onwards (e.g., `"1 - 1ª Dose"`, `"38 - Reforço"`).
 6.  **data**: Optional path to a local `.xls` or `.xlsx` file downloaded
     manually.
     - If provided, `load_vaccines()` will **skip HTTP retrieval** and
@@ -778,6 +782,10 @@ This mode:
     portals.
 3.  Uses direct HTTP requests (`1994`–`2023`) and Qlik Engine JSON-RPC
     WebSocket queries (`2024`–present).
+4.  From `2024` onwards, includes the doses transcribed from vaccination
+    cards, which the DATASUS dashboard hides by default (filter
+    “Transcrição de Caderneta: Não”). The totals are therefore higher
+    than the ones the dashboard shows when it is opened.
 
 No manual intervention is required from the user.
 
@@ -957,8 +965,10 @@ data_interactive <- load_vaccines(
 2.  Manual download remains available for all years as an alternative
     when the automated retrieval fails.
 3.  Regardless of the ingestion mode, `load_vaccines()` always returns a
-    harmonized dataset with consistent variable names, dose categories,
-    and structure.
+    harmonized dataset with consistent variable names and structure.
+4.  Dose names are not harmonized between the two sources: the `dose`
+    column keeps the labels of the legacy system up to `2023` and the
+    dose types of the new dashboard from `2024` onwards.
 
 **Important:** For the automated retrieval mode, please be aware that
 both the legacy **SI-PNI** website
