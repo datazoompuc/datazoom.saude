@@ -98,7 +98,8 @@ test_that("pni_manual_legacy() requires `dose` and checks it against the file", 
   res <- pni_manual_legacy(mock_legacy(ndoses = 2), 2020, "AC", "Rotina", "BCG - BCG", dose = c("D1", "D2"))
   expect_named(res, pni_cols)
   expect_equal(nrow(res), 2 * 12 * 2)
-  expect_equal(unique(res$dose), c("D1", "D2"))
+  # Abbreviations of the legacy portal get the official code and name
+  expect_equal(unique(res$dose), c("1 - 1\u00aa Dose", "2 - 2\u00aa Dose"))
 })
 
 test_that("load_vaccines() picks the parser from the file layout, also for 2023", {
@@ -119,7 +120,7 @@ test_that("load_vaccines() picks the parser from the file layout, also for 2023"
     dose = "DU", data = legacy_file
   )
   expect_named(res_legacy, pni_cols)
-  expect_equal(unique(res_legacy$dose), "DU")
+  expect_equal(unique(as.character(res_legacy$dose)), "9 - \u00danica")
   expect_equal(unique(res_legacy$munic_code), c(120001, 120005))
 
   # 2023 exported from the new dashboard: `dose` is not needed

@@ -73,7 +73,10 @@ pni_manual_legacy <- function(dat, year, state, strategy, product, dose) {
     )
   }
 
-  parse_pni_table(dat, state, year, strategy, product, dose)
+  out <- parse_pni_table(dat, state, year, strategy, product, dose)
+  # Name the doses with the official SI-PNI code and name ("1 - 1a Dose")
+  out$dose <- pni_official_dose_name(out$dose)
+  out
 }
 
 # Dashboard export (2023 onwards). `data` is a file path or a data frame.

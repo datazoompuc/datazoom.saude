@@ -730,10 +730,12 @@ The `load_vaccines` function offers the following parameters:
       from the new DATASUS dashboard.
       - The values must correspond to the **“Dose”** filter used (e.g.,
         `"D1"`, `c("D1", "2")`, `"Única"`, etc.).
-    - In the returned data, the `dose` column keeps the names used by
-      each source: the labels of the legacy system up to `2023` (e.g.,
-      `"D1"`, `"REF"`) and the dose types of the new dashboard from
-      `2024` onwards (e.g., `"1 - 1ª Dose"`, `"38 - Reforço"`).
+    - In the returned data, the `dose` column holds the official SI-PNI
+      dose type, with code and name (e.g., `"1 - 1ª Dose"`,
+      `"9 - Única"`, `"38 - Reforço"`), for every year. The
+      abbreviations of the legacy system (`"D1"`, `"DU"`, `"REF"`) are
+      converted using the dose codes of that system, which are the same
+      as the ones of the new dashboard.
 6.  **data**: Optional path to a local `.xls` or `.xlsx` file downloaded
     manually.
     - If provided, `load_vaccines()` will **skip HTTP retrieval** and
@@ -965,10 +967,11 @@ data_interactive <- load_vaccines(
 2.  Manual download remains available for all years as an alternative
     when the automated retrieval fails.
 3.  Regardless of the ingestion mode, `load_vaccines()` always returns a
-    harmonized dataset with consistent variable names and structure.
-4.  Dose names are not harmonized between the two sources: the `dose`
-    column keeps the labels of the legacy system up to `2023` and the
-    dose types of the new dashboard from `2024` onwards.
+    harmonized dataset with consistent variable names, dose types, and
+    structure.
+4.  Dose types follow the official SI-PNI table (code and name, such as
+    `"1 - 1ª Dose"`), which is the same in the legacy system and in the
+    new dashboard, so they are comparable across the whole series.
 
 **Important:** For the automated retrieval mode, please be aware that
 both the legacy **SI-PNI** website

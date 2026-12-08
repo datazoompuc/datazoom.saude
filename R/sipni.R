@@ -67,7 +67,9 @@ load_pni <- function(year, state, strategy, product, dose = NULL, data = NULL, l
   if (!is.null(data)) {
     dat <- pni_read_manual_file(data)
     dose_labels <- if (!is.null(dose)) dose else character(0)
-    return(parse_pni_table(dat, state, year, strategy, product, dose_labels))
+    out <- parse_pni_table(dat, state, year, strategy, product, dose_labels)
+    out$dose <- pni_official_dose_name(out$dose)
+    return(out)
   }
 
   target_url <- "https://sipni.datasus.gov.br/si-pni-web/faces/relatorio/consolidado/dosesAplicadasMensal.jsf"
@@ -219,6 +221,9 @@ load_pni <- function(year, state, strategy, product, dose = NULL, data = NULL, l
     extra_prod[[f("produtoPesquisa_input")]] <- prod_val
     resp_prod <- ajax_req("produtoPesquisa", "dosePesquisa", extra_prod)
 
+    # Official code of each dose abbreviation, as the portal offers them
+    page_dose_codes <- pni_legacy_dose_codes_from_html(resp_prod)
+
     dose_inputs <- regmatches(resp_prod, gregexpr('<input[^>]*name="[^"]*dosePesquisa"[^>]*>', resp_prod))[[1]]
     dose_vals <- unique(sub('.*value="([^"]+)".*', "\\1", dose_inputs))
 
@@ -324,6 +329,9 @@ load_pni <- function(year, state, strategy, product, dose = NULL, data = NULL, l
         )
       )
     }
-    parse_pni_table(dat, state, year, strategy, product, dose_labels)
+    out <- parse_pni_table(dat, state, year, strategy, product, dose_labels)
+    # Name the doses with the official SI-PNI code and name ("1 - 1a Dose")
+    out$dose <- pni_official_dose_name(out$dose, page_dose_codes)
+    out
   }))
 }

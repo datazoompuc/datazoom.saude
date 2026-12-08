@@ -9,10 +9,10 @@
 #' case the function performs only validation, cleaning, harmonization, and
 #' standardization.
 #'
-#' Regardless of the ingestion mode, the returned dataset has the same columns
-#' across years (1994 to present). Dose names are kept as each source publishes them:
-#' the labels of the legacy portal up to 2023 (e.g., "D1", "REF") and the dose types of
-#' the new dashboard from 2024 onwards (e.g., "1 - 1a Dose", "38 - Reforco").
+#' Regardless of the ingestion mode, the returned dataset is fully harmonized and
+#' consistent across years (1994 to present). Doses are identified by the official
+#' SI-PNI dose type, with code and name (e.g., "1 - 1a Dose", "38 - Reforco"), which
+#' is the same in the legacy portal and in the new dashboard.
 #'
 #' @param year A numeric value indicating the year of the data to be downloaded (1994 to present).
 #' @param state A string indicating the Brazilian state abbreviation (e.g., "SP", "RJ", "AC").
