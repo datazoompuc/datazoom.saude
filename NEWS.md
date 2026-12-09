@@ -4,8 +4,10 @@
 * `load_vaccines()` with a manually downloaded file (`data`):
   * The parser is now chosen from the layout of the file instead of the year. `2023` is published both by the legacy SI-PNI Web portal and by the new DATASUS dashboard, and a legacy `2023` file used to fail.
   * Files from the new dashboard now return the same nine columns as the automated retrieval, including `munic_code`. Months are full English names (`"january"`) instead of Portuguese abbreviations (`"jan"`), `product` is the value given in the argument, and the leading code is removed from `munic_name`.
-  * Dose types of files from the new dashboard are now mapped correctly. Every label containing "Dose" (such as "2ª Dose" or "Dose Adicional") was returned as `"D1"`.
   * A legacy file without `dose`, or with a `dose` that does not match the number of columns in the file, now stops with a clear message.
+* `load_vaccines()` now returns the official SI-PNI dose types, with code and name, in the `dose` column for every year: `"1 - 1ª Dose"`, `"8 - Dose"`, `"9 - Única"`, `"38 - Reforço"` and so on.
+  * Data from the new DATASUS dashboard (`2024` onwards in the automated retrieval, and files downloaded from the dashboard) keep the dose types as the dashboard publishes them. They used to be mapped to the abbreviations of the legacy portal (`"D1"`, `"REF"`), which merged different dose types under one label and produced repeated rows for the same municipality, month and dose.
+  * Data from the legacy SI-PNI Web portal (`1994`–`2023`) used to carry the abbreviations of that portal (`"D1"`, `"DU"`, `"REF"`). The portal identifies each dose by the same official code as the dashboard, so the abbreviations are now replaced by the official code and name. In manually downloaded files, the `dose` argument still takes the abbreviations shown in the portal.
 
 * `load_mortality()` fixes two bugs in the SIM cleaning:
   * Underlying causes with 3 characters (ICD-10 categories with no subdivision, such as `R99`, `I10` and `C61`) were padded as letter + `0` + digits, creating codes that do not exist and sometimes belong to another disease (`C61`, prostate cancer, became `C061`, mouth). They are now kept as published. A non-digit 4th character (the `X` filler some years use) is dropped.

@@ -44,10 +44,11 @@ test_that("pni_after_2023() returns the same 9 columns as the automated retrieva
   # product comes from the argument, as in the automated retrieval
   expect_equal(unique(res$product), "Febre amarela - FA")
   expect_equal(unique(res$month), tolower(month.name))
-  expect_equal(unique(res$dose), c("D1", "D2", "DU"))
+  # Dose names are kept as the dashboard publishes them
+  expect_equal(unique(res$dose), c("1 - 1\u00aa Dose", "2 - 2\u00aa Dose", "9 - \u00danica"))
   # "-" marks an empty cell
-  expect_equal(unique(res$quantity[res$dose == "D2"]), 0)
-  expect_equal(unique(res$quantity[res$dose == "DU"]), 7)
+  expect_equal(unique(res$quantity[res$dose == "2 - 2\u00aa Dose"]), 0)
+  expect_equal(unique(res$quantity[res$dose == "9 - \u00danica"]), 7)
 })
 
 test_that("pni_after_2023() accepts the older headers and a municipality code column", {
@@ -97,7 +98,8 @@ test_that("pni_manual_legacy() requires `dose` and checks it against the file", 
   res <- pni_manual_legacy(mock_legacy(ndoses = 2), 2020, "AC", "Rotina", "BCG - BCG", dose = c("D1", "D2"))
   expect_named(res, pni_cols)
   expect_equal(nrow(res), 2 * 12 * 2)
-  expect_equal(unique(res$dose), c("D1", "D2"))
+  # Abbreviations of the legacy portal get the official code and name
+  expect_equal(unique(res$dose), c("1 - 1\u00aa Dose", "2 - 2\u00aa Dose"))
 })
 
 test_that("load_vaccines() picks the parser from the file layout, also for 2023", {
@@ -118,7 +120,7 @@ test_that("load_vaccines() picks the parser from the file layout, also for 2023"
     dose = "DU", data = legacy_file
   )
   expect_named(res_legacy, pni_cols)
-  expect_equal(unique(res_legacy$dose), "DU")
+  expect_equal(unique(as.character(res_legacy$dose)), "9 - \u00danica")
   expect_equal(unique(res_legacy$munic_code), c(120001, 120005))
 
   # 2023 exported from the new dashboard: `dose` is not needed
@@ -127,7 +129,7 @@ test_that("load_vaccines() picks the parser from the file layout, also for 2023"
     data = dashboard_file
   )
   expect_named(res_dash, pni_cols)
-  expect_equal(unique(res_dash$dose), c("D1", "D2", "DU"))
+  expect_equal(unique(as.character(res_dash$dose)), c("1 - 1\u00aa Dose", "2 - 2\u00aa Dose", "9 - \u00danica"))
   expect_equal(unique(res_dash$munic_code), c(120001, 120005))
 
   # Legacy file without `dose` fails with a clear message
@@ -139,7 +141,8 @@ test_that("load_vaccines() picks the parser from the file layout, also for 2023"
 
 test_that("load_vaccines() reads a real export of the DATASUS dashboard", {
   # Downloaded from the dashboard with "Baixar Dados": AC, 2024, Rotina,
-  # "14 - vacina febre amarela", with "Tipo de Dose" added and all rows expanded
+  # "14 - vacina febre amarela", without the default "Transcrição de
+  # Caderneta" filter, with "Tipo de Dose" added and all rows expanded
   fixture <- testthat::test_path("fixtures", "sipni_dashboard_ac_2024_fa.xlsx")
 
   res <- load_vaccines(
@@ -148,14 +151,18 @@ test_that("load_vaccines() reads a real export of the DATASUS dashboard", {
   )
 
   expect_named(res, pni_cols)
-  expect_equal(nrow(res), 91 * 12)
+  expect_equal(nrow(res), 101 * 12)
   expect_equal(unique(as.character(res$state)), "AC")
   expect_equal(length(unique(res$munic_code)), 22)
   expect_false(anyNA(res$munic_code))
   expect_equal(as.character(res$munic_name[1]), "acrelândia")
   expect_equal(as.numeric(res$munic_code[1]), 120001)
   expect_equal(unique(as.character(res$month)), tolower(month.name))
-  expect_setequal(unique(as.character(res$dose)), c("D1", "DU", "REF", "REV"))
-  # Same total as the dashboard shows for this selection
-  expect_equal(sum(res$quantity), 38295)
+  # The 10 dose types of the file, with the names the dashboard gives them
+  expect_equal(length(unique(as.character(res$dose))), 10L)
+  expect_true(all(c("1 - 1\u00aa Dose", "8 - Dose", "9 - \u00danica", "6 - 1\u00ba Refor\u00e7o", "38 - Refor\u00e7o") %in% res$dose))
+  expect_equal(anyDuplicated(res[c("munic_code", "month", "dose")]), 0L)
+  # Same total as the dashboard shows for this selection, and as the
+  # automated retrieval returns
+  expect_equal(sum(res$quantity), 39870)
 })

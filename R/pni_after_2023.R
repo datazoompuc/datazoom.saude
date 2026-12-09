@@ -73,7 +73,10 @@ pni_manual_legacy <- function(dat, year, state, strategy, product, dose) {
     )
   }
 
-  parse_pni_table(dat, state, year, strategy, product, dose)
+  out <- parse_pni_table(dat, state, year, strategy, product, dose)
+  # Name the doses with the official SI-PNI code and name ("1 - 1a Dose")
+  out$dose <- pni_official_dose_name(out$dose)
+  out
 }
 
 # Dashboard export (2023 onwards). `data` is a file path or a data frame.
@@ -146,7 +149,7 @@ pni_after_2023 <- function(year, state, strategy, product, data) {
     munic_name = stringr::str_to_lower(stringr::str_remove(munic_raw, "^[0-9]+\\s*-\\s*")),
     strategy   = strategy,
     product    = product,
-    dose       = pni_2024_map_dose(raw[[i_dose]])
+    dose       = as.character(raw[[i_dose]])
   )
 
   dat_long <- tidyr::pivot_longer(

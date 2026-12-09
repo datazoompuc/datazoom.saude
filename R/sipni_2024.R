@@ -53,30 +53,6 @@ pni_2024_map_month <- function(x) {
   ifelse(is.na(out), x_clean, out)
 }
 
-pni_2024_map_dose <- function(x) {
-  x <- as.character(x)
-  # Strip leading numeric code ("1 - 1a Dose" -> "1a Dose") before matching
-  x_lbl <- trimws(sub("^[0-9]+\\s*-\\s*", "", x))
-
-  dplyr::case_when(
-    stringr::str_detect(x_lbl, "Dose Zero") ~ "D0",
-    stringr::str_detect(x_lbl, "Dose Inicial") ~ "Inicial",
-    stringr::str_detect(x_lbl, "Dose Adicional") ~ "Adicional",
-    stringr::str_detect(x_lbl, "Fracionada") ~ "Fracionada",
-    stringr::str_detect(x_lbl, "Revacina\u00e7\u00e3o") ~ "REV",
-    stringr::str_detect(x_lbl, "Refor\u00e7o") ~ "REF",
-    stringr::str_detect(x_lbl, "\u00danica") ~ "DU",
-    stringr::str_detect(x_lbl, "1\u00aa Dose|^Dose$") ~ "D1",
-    stringr::str_detect(x_lbl, "2\u00aa Dose") ~ "D2",
-    stringr::str_detect(x_lbl, "3\u00aa Dose") ~ "D3",
-    stringr::str_detect(x_lbl, "4\u00aa Dose") ~ "D4",
-    stringr::str_detect(x_lbl, "5\u00aa Dose") ~ "D5",
-    stringr::str_detect(x_lbl, "Profilaxia") ~ "Profilaxia",
-    stringr::str_detect(x_lbl, "Tratamento") ~ "Tratamento",
-    TRUE ~ x_lbl
-  )
-}
-
 pni_2024_map_strategy <- function(strategy) {
   if (identical(strategy, "Monitoramento R\u00e1pido de Cobertura Vacinal")) {
     return("Monitoramento das Estrat\u00e9gias de Vacina\u00e7\u00e3o")
@@ -208,7 +184,8 @@ pni_2024_parse_rows <- function(df, state, year, strategy, product) {
     strategy = strategy,
     product = product,
     month = pni_2024_map_month(df$month_pt),
-    dose = pni_2024_map_dose(df$dose_raw),
+    # Dose names are kept as the dashboard publishes them (e.g. "1 - 1a Dose")
+    dose = as.character(df$dose_raw),
     quantity = suppressWarnings(as.numeric(df$quantity))
   )
 }

@@ -730,6 +730,12 @@ The `load_vaccines` function offers the following parameters:
       from the new DATASUS dashboard.
       - The values must correspond to the **“Dose”** filter used (e.g.,
         `"D1"`, `c("D1", "2")`, `"Única"`, etc.).
+    - In the returned data, the `dose` column holds the official SI-PNI
+      dose type, with code and name (e.g., `"1 - 1ª Dose"`,
+      `"9 - Única"`, `"38 - Reforço"`), for every year. The
+      abbreviations of the legacy system (`"D1"`, `"DU"`, `"REF"`) are
+      converted using the dose codes of that system, which are the same
+      as the ones of the new dashboard.
 6.  **data**: Optional path to a local `.xls` or `.xlsx` file downloaded
     manually.
     - If provided, `load_vaccines()` will **skip HTTP retrieval** and
@@ -778,6 +784,10 @@ This mode:
     portals.
 3.  Uses direct HTTP requests (`1994`–`2023`) and Qlik Engine JSON-RPC
     WebSocket queries (`2024`–present).
+4.  From `2024` onwards, includes the doses transcribed from vaccination
+    cards, which the DATASUS dashboard hides by default (filter
+    “Transcrição de Caderneta: Não”). The totals are therefore higher
+    than the ones the dashboard shows when it is opened.
 
 No manual intervention is required from the user.
 
@@ -853,7 +863,10 @@ harmonization, and standardization steps.
 
 The dashboard opens with the filter **“Transcrição de Caderneta: Não”**
 already applied, which leaves out doses transcribed from vaccination
-cards. Keep it: the downloaded file follows this filter.
+cards. **Remove this filter** before downloading (click the **×** on its
+tag in the selection bar): the automated retrieval includes the
+transcribed doses, and the downloaded file only matches it without this
+filter.
 
 3.  Switch to the **“Tabelas”** tab.
 
@@ -954,8 +967,11 @@ data_interactive <- load_vaccines(
 2.  Manual download remains available for all years as an alternative
     when the automated retrieval fails.
 3.  Regardless of the ingestion mode, `load_vaccines()` always returns a
-    harmonized dataset with consistent variable names, dose categories,
-    and structure.
+    harmonized dataset with consistent variable names, dose types, and
+    structure.
+4.  Dose types follow the official SI-PNI table (code and name, such as
+    `"1 - 1ª Dose"`), which is the same in the legacy system and in the
+    new dashboard, so they are comparable across the whole series.
 
 **Important:** For the automated retrieval mode, please be aware that
 both the legacy **SI-PNI** website

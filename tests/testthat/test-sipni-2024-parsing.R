@@ -7,26 +7,6 @@ test_that("pni_2024_map_month() translates Portuguese abbreviations to full Engl
   )
 })
 
-test_that("pni_2024_map_dose() standardizes Qlik dose labels consistently with legacy SI-PNI", {
-  raw_doses <- c(
-    "1 - 1\u00aa Dose",
-    "2 - 2\u00aa Dose",
-    "3 - 3\u00aa Dose",
-    "6 - 1\u00ba Refor\u00e7o",
-    "38 - Refor\u00e7o",
-    "9 - \u00danica",
-    "10 - Revacina\u00e7\u00e3o",
-    "36 - Dose Inicial",
-    "37 - Dose Adicional",
-    "57 - Dose Zero",
-    "44 - 1\u00aa Dose Fracionada"
-  )
-  expect_equal(
-    pni_2024_map_dose(raw_doses),
-    c("D1", "D2", "D3", "REF", "REF", "DU", "REV", "Inicial", "Adicional", "D0", "Fracionada")
-  )
-})
-
 test_that("pni_2024_map_product() maps legacy names and passes through native 2024+ names", {
   expect_equal(pni_2024_map_product("BCG - BCG"), "15 - vacina BCG")
   expect_equal(pni_2024_map_product("Febre amarela - FA"), "14 - vacina febre amarela")
@@ -63,7 +43,8 @@ test_that("pni_2024_parse_rows() returns harmonized 9-column tibble", {
   expect_equal(res$munic_code, c(120001, 120005))
   expect_equal(res$munic_name, c("acrel\u00e2ndia", "assis brasil"))
   expect_equal(res$month, c("january", "february"))
-  expect_equal(res$dose, c("DU", "D1"))
+  # Dose names are kept as the dashboard publishes them
+  expect_equal(res$dose, c("9 - \u00danica", "1 - 1\u00aa Dose"))
   expect_equal(res$quantity, c(7, 3))
 
   empty <- pni_2024_parse_rows(NULL, state = "AC", year = 2024, strategy = "Rotina", product = "BCG - BCG")

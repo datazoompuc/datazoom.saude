@@ -55,7 +55,9 @@ standardization.
 }
 \details{
 Regardless of the ingestion mode, the returned dataset is fully harmonized and
-consistent across years (1994 to present).
+consistent across years (1994 to present). Doses are identified by the official
+SI-PNI dose type, with code and name (e.g., "1 - 1a Dose", "38 - Reforco"), which
+is the same in the legacy portal and in the new dashboard.
 }
 \examples{
 \dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
