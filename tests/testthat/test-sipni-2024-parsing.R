@@ -106,7 +106,7 @@ test_that("load_vaccines() routes year <= 2022 without data to load_pni()", {
   )
 
   testthat::local_mocked_bindings(
-    load_pni = function(year, state, strategy, product, dose, data, language) {
+    load_pni = function(year, state, strategy, product) {
       called <<- c(called, paste0("legacy:", year))
       mock_legacy
     },

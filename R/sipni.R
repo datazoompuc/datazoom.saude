@@ -63,8 +63,7 @@ parse_pni_table <- function(dat, state, year, strategy, product, dose_labels) {
   return(dat_final)
 }
 
-#' Resolve the column order of doses from the legacy SI-PNI search HTML table
-#' @keywords internal
+# Resolve the column order of doses from the legacy SI-PNI search HTML table
 pni_legacy_dose_order <- function(html, dose_labels_raw, n_data_cols = NULL) {
   raw_clean <- unique(trimws(as.character(dose_labels_raw)))
   raw_clean <- raw_clean[nzchar(raw_clean)]
@@ -106,20 +105,9 @@ pni_legacy_dose_order <- function(html, dose_labels_raw, n_data_cols = NULL) {
   dose_labels
 }
 
-load_pni <- function(year, state, strategy, product, dose = NULL, data = NULL, language = "eng") {
-  if (!is.null(data)) {
-    dat <- pni_read_manual_file(data)
-    dose_labels <- if (!is.null(dose)) dose else character(0)
-    dose_labels <- pni_legacy_dose_order(
-      txt_search,
-      dose_labels_raw,
-      n_data_cols = if (!is.null(dat) && nrow(dat) > 0L) ncol(dat) - 1L else NULL
-    )
-    out <- parse_pni_table(dat, state, year, strategy, product, dose_labels)
-    out$dose <- pni_official_dose_name(out$dose)
-    return(out)
-  }
-
+# Automated retrieval from the legacy SI-PNI Web portal. Manually downloaded
+# files are handled by pni_manual_legacy().
+load_pni <- function(year, state, strategy, product) {
   target_url <- "https://sipni.datasus.gov.br/si-pni-web/faces/relatorio/consolidado/dosesAplicadasMensal.jsf"
   form_id <- "dosesAplicadasMensalForm"
 
