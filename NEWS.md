@@ -1,6 +1,11 @@
 # datazoom.saude (development version)
 
 * `load_vaccines()` fixes the automated retrieval from `2024` onwards, which returned the doses of every year available in the DATASUS dashboard (2023 to present) added together and labelled as the requested year. The year was sent to the dashboard as text, which is accepted but selects nothing in a numeric field. It is now sent as a number, and the function stops if any of its selections (year, state, strategy, product) does not take effect. This path was never part of a CRAN release; results obtained with the development version should be downloaded again.
+* `load_vaccines()` with a manually downloaded file (`data`):
+  * The parser is now chosen from the layout of the file instead of the year. `2023` is published both by the legacy SI-PNI Web portal and by the new DATASUS dashboard, and a legacy `2023` file used to fail.
+  * Files from the new dashboard now return the same nine columns as the automated retrieval, including `munic_code`. Months are full English names (`"january"`) instead of Portuguese abbreviations (`"jan"`), `product` is the value given in the argument, and the leading code is removed from `munic_name`.
+  * Dose types of files from the new dashboard are now mapped correctly. Every label containing "Dose" (such as "2ª Dose" or "Dose Adicional") was returned as `"D1"`.
+  * A legacy file without `dose`, or with a `dose` that does not match the number of columns in the file, now stops with a clear message.
 
 * `load_mortality()` fixes two bugs in the SIM cleaning:
   * Underlying causes with 3 characters (ICD-10 categories with no subdivision, such as `R99`, `I10` and `C61`) were padded as letter + `0` + digits, creating codes that do not exist and sometimes belong to another disease (`C61`, prostate cancer, became `C061`, mouth). They are now kept as published. A non-digit 4th character (the `X` filler some years use) is dropped.
