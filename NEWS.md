@@ -1,5 +1,6 @@
 # datazoom.saude (development version)
 
+* `load_vaccines()` fixes the automated retrieval from `2024` onwards, which returned the doses of every year available in the DATASUS dashboard (2023 to present) added together and labelled as the requested year. The year was sent to the dashboard as text, which is accepted but selects nothing in a numeric field. It is now sent as a number, and the function stops if any of its selections (year, state, strategy, product) does not take effect. This path was never part of a CRAN release; results obtained with the development version should be downloaded again.
 * `load_vaccines()` with a manually downloaded file (`data`):
   * The parser is now chosen from the layout of the file instead of the year. `2023` is published both by the legacy SI-PNI Web portal and by the new DATASUS dashboard, and a legacy `2023` file used to fail.
   * Files from the new dashboard now return the same nine columns as the automated retrieval, including `munic_code`. Months are full English names (`"january"`) instead of Portuguese abbreviations (`"jan"`), `product` is the value given in the argument, and the leading code is removed from `munic_name`.

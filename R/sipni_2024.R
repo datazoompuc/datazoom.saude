@@ -165,6 +165,31 @@ pni_2024_map_product <- function(product) {
   product
 }
 
+# Build the qFieldValue sent to Qlik's SelectValues for one list-object cell.
+# Numeric fields (such as "Ano Vacina") must be selected by number: a text-only
+# value is accepted by the engine (it answers TRUE) but selects nothing.
+pni_2024_field_value <- function(text, num = NULL) {
+  num <- suppressWarnings(as.numeric(num))
+  if (length(num) == 1 && is.finite(num)) {
+    list(qText = text, qIsNumeric = TRUE, qNumber = num)
+  } else {
+    list(qText = text)
+  }
+}
+
+# Stop unless exactly one value of the field ended up selected
+pni_2024_check_selected <- function(n_selected, field_name, value) {
+  if (length(n_selected) != 1 || is.na(n_selected) || n_selected != 1) {
+    stop(
+      "Selection of '", value, "' in SI-PNI field '", field_name, "' did not take effect (",
+      if (length(n_selected) == 1 && !is.na(n_selected)) n_selected else "unknown number of",
+      " values selected). The DATASUS dashboard may have changed.",
+      call. = FALSE
+    )
+  }
+  invisible(TRUE)
+}
+
 #' @keywords internal
 pni_2024_parse_rows <- function(df, state, year, strategy, product) {
   if (is.null(df) || nrow(df) == 0) {
@@ -264,7 +289,7 @@ pni_2024_fetch_qlik_once <- function(year, state, strategy, product) {
   doc_h <- doc_res$result$qReturn$qHandle
   send_rpc(doc_h, "ClearAll", list(TRUE))
 
-  list_field_values <- function(field_name, limit = 200L) {
+  field_list_object <- function(field_name, limit = 200L) {
     obj_h <- send_rpc(doc_h, "CreateSessionObject", list(list(
       qInfo = list(qType = "ListObject"),
       qListObjectDef = list(
@@ -272,15 +297,14 @@ pni_2024_fetch_qlik_once <- function(year, state, strategy, product) {
         qInitialDataFetch = list(list(qTop = 0L, qLeft = 0L, qHeight = limit, qWidth = 1L))
       )
     )))$result$qReturn$qHandle
-    lay <- send_rpc(obj_h, "GetLayout", list())
-    pages <- lay$result$qLayout$qListObject$qDataPages
-    if (length(pages) == 0) return(character(0))
-    vapply(pages[[1]]$qMatrix, function(r) r[[1]]$qText, character(1))
+    send_rpc(obj_h, "GetLayout", list())$result$qLayout$qListObject
   }
 
   select_exact <- function(field_name, value) {
     fh <- send_rpc(doc_h, "GetField", list(field_name))$result$qReturn$qHandle
-    avail <- list_field_values(field_name, 250L)
+    pages <- field_list_object(field_name, 250L)$qDataPages
+    cells <- if (length(pages) == 0) list() else lapply(pages[[1]]$qMatrix, function(r) r[[1]])
+    avail <- vapply(cells, function(cell) cell$qText, character(1))
     match_idx <- which(tolower(stringr::str_squish(avail)) == tolower(stringr::str_squish(as.character(value))))
     if (length(match_idx) == 0) {
       stop(
@@ -290,10 +314,14 @@ pni_2024_fetch_qlik_once <- function(year, state, strategy, product) {
       )
     }
     exact_val <- avail[match_idx[1]]
-    res <- send_rpc(fh, "SelectValues", list(list(list(qText = exact_val)), FALSE, FALSE))
+    field_value <- pni_2024_field_value(exact_val, cells[[match_idx[1]]]$qNum)
+    res <- send_rpc(fh, "SelectValues", list(list(field_value), FALSE, FALSE))
     if (!isTRUE(res$result$qReturn)) {
       stop("Failed to select '", exact_val, "' in SI-PNI field '", field_name, "'.")
     }
+    # The engine answers TRUE even when nothing was selected, so confirm it
+    n_selected <- field_list_object(field_name, 1L)$qDimensionInfo$qStateCounts$qSelected
+    pni_2024_check_selected(n_selected, field_name, exact_val)
     exact_val
   }
 
@@ -375,7 +403,7 @@ load_pni_2024 <- function(year, state, strategy, product, max_retries = 3L) {
     }
     last_err <- conditionMessage(res)
     # Do not retry deterministic validation errors (missing value in Qlik)
-    if (grepl("not found in SI-PNI field", last_err, fixed = TRUE)) {
+    if (grepl("not found in SI-PNI field|did not take effect", last_err)) {
       stop(last_err, call. = FALSE)
     }
     if (attempt < max_retries) {
