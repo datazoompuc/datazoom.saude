@@ -31,7 +31,7 @@ parse_pni_table <- function(dat, state, year, strategy, product, dose_labels) {
     dplyr::select(-municipio)
 
   # FRAGILE: The portal exports monthly columns ordered 1:12 with dose columns nested.
-  # If the table header sequence cannot be resolved, doses match sorted checkbox labels.
+  # Dose column order is resolved from the HTML table header before calling parse_pni_table().
   ndoses <- length(dose_labels)
   nmeses <- 12
   meses <- rep(month.name[1:nmeses], each = ndoses)
@@ -63,10 +63,58 @@ parse_pni_table <- function(dat, state, year, strategy, product, dose_labels) {
   return(dat_final)
 }
 
+#' Resolve the column order of doses from the legacy SI-PNI search HTML table
+#' @keywords internal
+pni_legacy_dose_order <- function(html, dose_labels_raw, n_data_cols = NULL) {
+  raw_clean <- unique(trimws(as.character(dose_labels_raw)))
+  raw_clean <- raw_clean[nzchar(raw_clean)]
+
+  dose_labels <- character(0)
+  if (length(html) == 1L && is.character(html) && !is.na(html)) {
+    thead_match <- regmatches(
+      html,
+      regexpr("<thead[^>]*>([\\s\\S]*?)</thead>", html, perl = TRUE)
+    )
+    if (length(thead_match) > 0L) {
+      th_matches <- regmatches(
+        thead_match,
+        gregexpr("<th[^>]*>([\\s\\S]*?)</th>", thead_match, perl = TRUE)
+      )[[1]]
+      th_texts <- trimws(gsub("<[^>]+>", "", th_matches))
+      idx <- match(tolower(th_texts), tolower(raw_clean))
+      dose_labels <- unique(raw_clean[idx[!is.na(idx)]])
+    }
+  }
+
+  if (length(dose_labels) == 0L) {
+    stop(
+      "Could not determine SI-PNI dose column order from table header.",
+      call. = FALSE
+    )
+  }
+
+  if (!is.null(n_data_cols) && length(dose_labels) * 12L != as.integer(n_data_cols)) {
+    stop(
+      "SI-PNI dose column count mismatch: header recognized ",
+      length(dose_labels), " dose(s) (", paste(dose_labels, collapse = ", "),
+      "), expected ", n_data_cols / 12, " dose(s) for ", n_data_cols,
+      " data columns.",
+      call. = FALSE
+    )
+  }
+
+  dose_labels
+}
+
 load_pni <- function(year, state, strategy, product, dose = NULL, data = NULL, language = "eng") {
   if (!is.null(data)) {
     dat <- pni_read_manual_file(data)
     dose_labels <- if (!is.null(dose)) dose else character(0)
+    dose_labels <- pni_legacy_dose_order(
+      txt_search,
+      dose_labels_raw,
+      n_data_cols = if (!is.null(dat) && nrow(dat) > 0L) ncol(dat) - 1L else NULL
+    )
     out <- parse_pni_table(dat, state, year, strategy, product, dose_labels)
     out$dose <- pni_official_dose_name(out$dose)
     return(out)
@@ -229,12 +277,6 @@ load_pni <- function(year, state, strategy, product, dose = NULL, data = NULL, l
 
     dose_lbl_tags <- regmatches(resp_prod, gregexpr('<label[^>]*for="[^"]*dosePesquisa[^"]*"[^>]*>[^<]+</label>', resp_prod))[[1]]
     dose_labels_raw <- trimws(gsub("<[^>]+>", "", dose_lbl_tags))
-    dose_labels <- unique(dose_labels_raw[dose_labels_raw != "REF" & !grepl("^REFOR", dose_labels_raw, ignore.case = TRUE)])
-    dose_labels <- sort(dose_labels)
-
-    if (length(dose_labels) == 0 && length(dose_vals) > 0) {
-      dose_labels <- sort(unique(dose_labels_raw))
-    }
 
     # 7. Submit Search Query
     submit_match <- regmatches(init_html, regexpr('<input[^>]*type=[\'"]submit[\'"][^>]*value=[\'"]Pesquisar[\'"][^>]*name=[\'"]([^\'"]+)[\'"]', init_html, ignore.case = TRUE))
@@ -273,17 +315,6 @@ load_pni <- function(year, state, strategy, product, dose = NULL, data = NULL, l
     vs_search <- regmatches(txt_search, regexpr('(?<=ViewState"><!\\[CDATA\\[)[^\\]]+', txt_search, perl = TRUE))
     if (length(vs_search) > 0 && nzchar(vs_search)) {
       curr_vs <- vs_search
-    }
-
-    # Inspect the search response table header (<thead>) to verify dose columns order
-    thead_match <- regmatches(txt_search, regexpr("<thead[^>]*>([\\s\\S]*?)</thead>", txt_search, perl = TRUE))
-    if (length(thead_match) > 0) {
-      th_matches <- regmatches(thead_match, gregexpr("<th[^>]*>([\\s\\S]*?)</th>", thead_match, perl = TRUE))[[1]]
-      th_texts <- trimws(gsub("<[^>]+>", "", th_matches))
-      th_candidates <- unique(th_texts[th_texts %in% dose_labels_raw])
-      if (length(th_candidates) == length(dose_labels)) {
-        dose_labels <- th_candidates
-      }
     }
 
     # 8. Export CSV
@@ -329,6 +360,11 @@ load_pni <- function(year, state, strategy, product, dose = NULL, data = NULL, l
         )
       )
     }
+    dose_labels <- pni_legacy_dose_order(
+      txt_search,
+      dose_labels_raw,
+      n_data_cols = if (!is.null(dat) && nrow(dat) > 0L) ncol(dat) - 1L else NULL
+    )
     out <- parse_pni_table(dat, state, year, strategy, product, dose_labels)
     # Name the doses with the official SI-PNI code and name ("1 - 1a Dose")
     out$dose <- pni_official_dose_name(out$dose, page_dose_codes)

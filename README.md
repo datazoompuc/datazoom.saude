@@ -729,7 +729,10 @@ The `load_vaccines` function offers the following parameters:
       not label its dose columns. It is not needed for files downloaded
       from the new DATASUS dashboard.
       - The values must correspond to the **“Dose”** filter used (e.g.,
-        `"D1"`, `c("D1", "2")`, `"Única"`, etc.).
+        `"D1"`, `c("D1", "2")`, `"Única"`, etc.), **in the exact order
+        the dose columns appear in the portal’s table** (for example,
+        `c("D1", "D2", "D3", "REV", "R1", "R2")`, not alphabetical
+        order).
     - In the returned data, the `dose` column holds the official SI-PNI
       dose type, with code and name (e.g., `"1 - 1ª Dose"`,
       `"9 - Única"`, `"38 - Reforço"`), for every year. The
@@ -836,7 +839,9 @@ This approach can be useful when:
 
 6.  Provide the downloaded file to `load_vaccines()` using the `data`
     argument, together with the `dose` argument listing every dose
-    category selected in step 2.
+    category in the exact order its columns appear in the table from
+    step 4 (the exported `.xls` file does not include dose names in its
+    header, so column order matters).
 
 ### 2.2. Manual download (2023 - present)
 
