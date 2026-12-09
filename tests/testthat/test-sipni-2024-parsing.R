@@ -52,21 +52,31 @@ test_that("pni_2024_parse_rows() returns harmonized 9-column tibble", {
   expect_named(empty, c("state", "year", "munic_code", "munic_name", "strategy", "product", "month", "dose", "quantity"))
 })
 
-test_that("load_vaccines() routes year >= 2024 without data to load_pni_2024() and applies dictionary", {
-  mock_parsed <- tibble::tibble(
-    state = "AC",
-    year = 2024L,
-    munic_code = 120001,
-    munic_name = "acrel\u00e2ndia",
-    strategy = "Rotina",
-    product = "BCG - BCG",
-    month = "january",
-    dose = "DU",
-    quantity = 7
-  )
+test_that("load_vaccines() routes year >= 2023 without data to load_pni_2024() and applies dictionary", {
+  called <- character(0)
+  make_mock <- function(y) {
+    tibble::tibble(
+      state = "AC",
+      year = as.integer(y),
+      munic_code = 120001,
+      munic_name = "acrel\u00e2ndia",
+      strategy = "Rotina",
+      product = "BCG - BCG",
+      month = "january",
+      dose = "9 - \u00danica",
+      quantity = 7
+    )
+  }
 
   testthat::local_mocked_bindings(
-    load_pni_2024 = function(year, state, strategy, product) mock_parsed,
+    load_pni_2024 = function(year, state, strategy, product) {
+      called <<- c(called, paste0("2024:", year))
+      make_mock(year)
+    },
+    load_pni = function(...) {
+      called <<- c(called, "legacy")
+      make_mock(2022)
+    },
     .package = "datazoom.saude"
   )
 
@@ -75,6 +85,41 @@ test_that("load_vaccines() routes year >= 2024 without data to load_pni_2024() a
 
   res_pt <- load_vaccines(year = 2024, state = "AC", strategy = "Rotina", product = "BCG - BCG", language = "pt")
   expect_named(res_pt, c("estado", "ano", "cod_munic", "nome_munic", "estrategia", "produto", "mes", "dose", "quantidade"))
+
+  res_2023 <- load_vaccines(year = 2023, state = "AC", strategy = "Rotina", product = "BCG - BCG", language = "eng")
+  expect_equal(as.integer(res_2023$year), 2023L)
+  expect_equal(called, c("2024:2024", "2024:2024", "2024:2023"))
+})
+
+test_that("load_vaccines() routes year <= 2022 without data to load_pni()", {
+  called <- character(0)
+  mock_legacy <- tibble::tibble(
+    state = "AC",
+    year = 2022L,
+    munic_code = 120001,
+    munic_name = "acrel\u00e2ndia",
+    strategy = "Rotina",
+    product = "BCG - BCG",
+    month = "january",
+    dose = "9 - \u00danica",
+    quantity = 5
+  )
+
+  testthat::local_mocked_bindings(
+    load_pni = function(year, state, strategy, product, dose, data, language) {
+      called <<- c(called, paste0("legacy:", year))
+      mock_legacy
+    },
+    load_pni_2024 = function(...) {
+      called <<- c(called, "2024")
+      mock_legacy
+    },
+    .package = "datazoom.saude"
+  )
+
+  res_2022 <- load_vaccines(year = 2022, state = "AC", strategy = "Rotina", product = "BCG - BCG", language = "eng")
+  expect_equal(as.integer(res_2022$year), 2022L)
+  expect_equal(called, "legacy:2022")
 })
 
 test_that("pni_2024_field_value() selects numeric fields by number and text fields by text", {

@@ -1,5 +1,7 @@
 # datazoom.saude (development version)
 
+* `load_vaccines()` without `data` now retrieves `2023` from the new DATASUS dashboard (`infoms.saude.gov.br`) instead of the legacy SI-PNI Web portal. The legacy portal is very incomplete for `2023` (for example, in AC, Routine, Yellow Fever, it has 6,799 doses concentrated in Jan–Mar and none after May, whereas the new dashboard has 46,437 doses across the full year). Manual `.xls` files downloaded from the legacy portal for `2023` are still accepted via `data`. Results for `2023` obtained with previous versions will change.
+
 * `load_vaccines()` fixes the automated retrieval from `2024` onwards, which returned the doses of every year available in the DATASUS dashboard (2023 to present) added together and labelled as the requested year. The year was sent to the dashboard as text, which is accepted but selects nothing in a numeric field. It is now sent as a number, and the function stops if any of its selections (year, state, strategy, product) does not take effect. This path was never part of a CRAN release; results obtained with the development version should be downloaded again.
 * `load_vaccines()` with a manually downloaded file (`data`):
   * The parser is now chosen from the layout of the file instead of the year. `2023` is published both by the legacy SI-PNI Web portal and by the new DATASUS dashboard, and a legacy `2023` file used to fail.

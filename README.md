@@ -716,7 +716,7 @@ The `load_vaccines` function offers the following parameters:
     `"Hepatite B - HB"`).
     - The valid options for product depend strictly on the chosen
       **strategy**.
-    - From `2024` onwards, both the legacy names above and the names
+    - From `2023` onwards, both the legacy names above and the names
       used by the new DATASUS dashboard (e.g.,
       `"87 - vacina covid-19-RNAm, Pfizer (Comirnaty)"`) are accepted.
       Legacy names are converted automatically, and the value is checked
@@ -757,9 +757,9 @@ The function supports **two distinct data ingestion modes**, depending
 on the availability and stability of the official SI-PNI portals:
 
 1.  **Automated retrieval** for all supported years:
-    - `1994`–`2023`: via direct HTTP requests to the legacy SI-PNI Web
+    - `1994`–`2022`: via direct HTTP requests to the legacy SI-PNI Web
       system.
-    - `2024`–present: via direct Qlik Engine queries to the new DATASUS
+    - `2023`–present: via direct Qlik Engine queries to the new DATASUS
       interactive dashboard (`infoms.saude.gov.br`).
 2.  **Manual data ingestion** (optional), where the user downloads the
     data directly from the official DATASUS dashboard and provides it
@@ -782,9 +782,9 @@ This mode:
 1.  Requires a stable internet connection.
 2.  Depends on the availability and responsiveness of the DATASUS SI-PNI
     portals.
-3.  Uses direct HTTP requests (`1994`–`2023`) and Qlik Engine JSON-RPC
-    WebSocket queries (`2024`–present).
-4.  From `2024` onwards, includes the doses transcribed from vaccination
+3.  Uses direct HTTP requests (`1994`–`2022`) and Qlik Engine JSON-RPC
+    WebSocket queries (`2023`–present).
+4.  From `2023` onwards, includes the doses transcribed from vaccination
     cards, which the DATASUS dashboard hides by default (filter
     “Transcrição de Caderneta: Não”). The totals are therefore higher
     than the ones the dashboard shows when it is opened.
@@ -794,10 +794,13 @@ No manual intervention is required from the user.
 ### 2.1. Manual download (1994 - 2023)
 
 From **1994 to 2023**, vaccination data are available through the
-**legacy SI-PNI Web system**. Although `load_vaccines()` can retrieve
-these data automatically via direct HTTP requests, users may also choose
-to **manually download the data and provide the file to the function for
-harmonization**.
+**legacy SI-PNI Web system**. For `1994`–`2022`, `load_vaccines()`
+retrieves these data automatically via direct HTTP requests; `2023` can
+also be downloaded manually from the legacy system and passed via
+`data`, though `2023` is very incomplete there (which is why automated
+retrieval uses the new dashboard from `2023` onwards). Users may also
+choose to **manually download the data and provide the file to the
+function for harmonization**.
 
 In this case, `load_vaccines()` will perform only the cleaning,
 harmonization, and standardization steps, ensuring that the resulting
@@ -839,9 +842,10 @@ This approach can be useful when:
 
 From **2023 onwards**, vaccination data are published through the new
 DATASUS interactive dashboard (`infoms.saude.gov.br`); `2023` is
-available in both systems. Although `load_vaccines()` retrieves these
-data automatically, users may also choose to **manually download the
-`.xlsx` file and provide it via the `data` argument**.
+available in both systems (though incomplete in the legacy portal, so
+automated retrieval uses the new dashboard). Although `load_vaccines()`
+retrieves these data automatically, users may also choose to **manually
+download the `.xlsx` file and provide it via the `data` argument**.
 
 In this case, `load_vaccines()` will perform only the cleaning,
 harmonization, and standardization steps.
@@ -890,7 +894,7 @@ can run the function providing only the `year` and `state`. The function
 will provide an interactive menu in the R console for you to choose from
 valid combinations. The menu is available for all years, only in
 interactive R sessions, and lists the legacy SI-PNI strategy and product
-names; from `2024` onwards the chosen names are converted automatically
+names; from `2023` onwards the chosen names are converted automatically
 to the ones used by the new dashboard.
 
 ------------------------------------------------------------------------
@@ -961,7 +965,7 @@ data_interactive <- load_vaccines(
 **Technical Note:**
 
 1.  Automated retrieval relies on the legacy SI-PNI Web system
-    (`1994`–`2023`) and on the new DATASUS interactive dashboard (`2024`
+    (`1994`–`2022`) and on the new DATASUS interactive dashboard (`2023`
     onwards). Both are subject to instability, timeouts, and unexpected
     failures on the DATASUS side.
 2.  Manual download remains available for all years as an alternative

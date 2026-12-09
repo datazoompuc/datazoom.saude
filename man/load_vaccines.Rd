@@ -23,7 +23,7 @@ load_vaccines(
 If NULL and in an interactive session, a menu will appear.}
 
 \item{product}{A string identifying the specific vaccine product (e.g., "BCG - BCG", "Hepatite B - HB").
-For 2024 onwards, both legacy names (e.g., "BCG - BCG") and new dashboard names
+For 2023 onwards, both legacy names (e.g., "BCG - BCG") and new dashboard names
 (e.g., "87 - vacina covid-19-RNAm, Pfizer (Comirnaty)") are accepted. If NULL and in an interactive session, a menu will appear.}
 
 \item{dose}{A character vector indicating the dose categories that were selected when downloading the data.
@@ -46,8 +46,8 @@ municipality names, strategy, product, month, dose type, and the quantity of dos
 \description{
 Retrieves vaccination records from Brazil's official National Immunization Program
 Information System (SI-PNI), made available through DATASUS. This function supports
-automated retrieval across all supported years: for historical data (1994-2023),
-it queries the legacy SI-PNI Web portal via HTTP; from 2024 onwards, it queries
+automated retrieval across all supported years: for historical data (1994-2022),
+it queries the legacy SI-PNI Web portal via HTTP; from 2023 onwards, it queries
 the new DATASUS interactive dashboard (\code{infoms.saude.gov.br}) directly.
 Alternatively, the user may provide a locally downloaded file via \code{data}, in which
 case the function performs only validation, cleaning, harmonization, and

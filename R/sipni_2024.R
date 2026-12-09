@@ -1,12 +1,12 @@
 # R/sipni_2024.R
 #
-# SI-PNI (Sistema de Informacao do Programa Nacional de Imunizacoes) Scraper (2024+)
+# SI-PNI (Sistema de Informacao do Programa Nacional de Imunizacoes) Scraper (2023+)
 #
 # Retrieves consolidated municipal vaccination data from the new DATASUS
 # interactive Qlik Sense dashboard (infoms.saude.gov.br) via the Qlik Engine
 # JSON-RPC WebSocket API without requiring a browser.
 #
-# Produces the exact same 9-column schema as load_pni() (1994-2023) so users
+# Produces the exact same 9-column schema as load_pni() (1994-2022) so users
 # can combine historical and recent years seamlessly.
 
 # Resolve base URL, entry URL, and Qlik App ID dynamically from the manifest
@@ -365,7 +365,7 @@ pni_2024_fetch_qlik_once <- function(year, state, strategy, product) {
 }
 
 load_pni_2024 <- function(year, state, strategy, product, max_retries = 3L) {
-  message("Retrieving SI-PNI vaccination data (2024+) from DATASUS...")
+  message("Retrieving SI-PNI vaccination data (2023+) from DATASUS...")
 
   last_err <- NULL
   raw_df <- NULL
@@ -389,7 +389,7 @@ load_pni_2024 <- function(year, state, strategy, product, max_retries = 3L) {
   }
 
   if (is.null(raw_df)) {
-    stop("Failed to retrieve SI-PNI (2024+) data after ", max_retries, " attempts: ", last_err)
+    stop("Failed to retrieve SI-PNI (2023+) data after ", max_retries, " attempts: ", last_err)
   }
 
   pni_2024_parse_rows(raw_df, state = state, year = year, strategy = strategy, product = product)

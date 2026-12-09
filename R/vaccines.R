@@ -2,8 +2,8 @@
 #'
 #' Retrieves vaccination records from Brazil's official National Immunization Program
 #' Information System (SI-PNI), made available through DATASUS. This function supports
-#' automated retrieval across all supported years: for historical data (1994-2023),
-#' it queries the legacy SI-PNI Web portal via HTTP; from 2024 onwards, it queries
+#' automated retrieval across all supported years: for historical data (1994-2022),
+#' it queries the legacy SI-PNI Web portal via HTTP; from 2023 onwards, it queries
 #' the new DATASUS interactive dashboard (`infoms.saude.gov.br`) directly.
 #' Alternatively, the user may provide a locally downloaded file via `data`, in which
 #' case the function performs only validation, cleaning, harmonization, and
@@ -19,7 +19,7 @@
 #' @param strategy A string identifying the vaccination strategy (e.g., "Rotina", "Especial", "Bloqueio").
 #' If NULL and in an interactive session, a menu will appear.
 #' @param product A string identifying the specific vaccine product (e.g., "BCG - BCG", "Hepatite B - HB").
-#' For 2024 onwards, both legacy names (e.g., "BCG - BCG") and new dashboard names
+#' For 2023 onwards, both legacy names (e.g., "BCG - BCG") and new dashboard names
 #' (e.g., "87 - vacina covid-19-RNAm, Pfizer (Comirnaty)") are accepted. If NULL and in an interactive session, a menu will appear.
 #' @param dose A character vector indicating the dose categories that were selected when downloading the data.
 #' This argument is only required for files downloaded manually from the legacy SI-PNI Web
@@ -200,9 +200,9 @@ load_vaccines <- function(year,
 
 
   ## 2. INTERACTIVE SELECTION (Fallback if arguments are missing)
-  # For 2024+, allow any non-NULL strategy/product string (new vaccines/strategies
+  # For 2023+, allow any non-NULL strategy/product string (new vaccines/strategies
   # on infoms.saude.gov.br are validated directly against the live Qlik fields).
-  allow_new_pni_names <- year >= 2024 && is.null(param$data)
+  allow_new_pni_names <- year >= 2023 && is.null(param$data)
 
   # ---- STRATEGY ----
   if (is.null(strategy) || (!allow_new_pni_names && !strategy %in% names(pni_valid_combos))) {
@@ -274,7 +274,7 @@ load_vaccines <- function(year,
     message("Please select a year from 1994 onwards.")
     return(invisible(NULL))
 
-  } else if (year >= 1994 && year <= 2023 && is.null(param$data)) {
+  } else if (year >= 1994 && year <= 2022 && is.null(param$data)) {
 
     # Fetch raw data using the internal load_pni function via HTTP
     dat <- load_pni(year = param$year,
@@ -285,9 +285,9 @@ load_vaccines <- function(year,
                     data = NULL,
                     language = language)
 
-  } else if (year >= 2024 && is.null(param$data)) {
+  } else if (year >= 2023 && is.null(param$data)) {
 
-    # Fetch raw data from the new SI-PNI Qlik Sense dashboard (2024+)
+    # Fetch raw data from the new SI-PNI Qlik Sense dashboard (2023+)
     dat <- load_pni_2024(year = param$year,
                          state = param$state,
                          strategy = strategy,
