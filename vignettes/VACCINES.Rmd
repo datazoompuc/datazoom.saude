@@ -43,7 +43,7 @@ The `load_vaccines` function offers the following parameters:
       
   5. **dose**: A character vector indicating the dose categories that were selected when downloading the data.
       * This argument is **only required for files downloaded manually from the legacy SI-PNI Web system** (`1994`–`2023`), which does not label its dose columns. It is not needed for files downloaded from the new DATASUS dashboard.
-        * The values must correspond to the **“Dose”** filter used (e.g., `"D1"`, `c("D1", "2")`, `"Única"`, etc.).
+        * The values must correspond to the **“Dose”** filter used (e.g., `"D1"`, `c("D1", "2")`, `"Única"`, etc.), **in the exact order the dose columns appear in the portal's table** (for example, `c("D1", "D2", "D3", "REV", "R1", "R2")`, not alphabetical order).
       * In the returned data, the `dose` column holds the official SI-PNI dose type, with code and name (e.g., `"1 - 1ª Dose"`, `"9 - Única"`, `"38 - Reforço"`), for every year. The abbreviations of the legacy system (`"D1"`, `"DU"`, `"REF"`) are converted using the dose codes of that system, which are the same as the ones of the new dashboard.
       
   6. **data**: Optional path to a local `.xls` or `.xlsx` file downloaded manually.
@@ -113,7 +113,7 @@ This approach can be useful when:
 
 5. Below the table, locate the section **“Exportar Para o Formato”** and click on the first icon (`.xls`) to download the data.
 
-6. Provide the downloaded file to `load_vaccines()` using the `data` argument, together with the `dose` argument listing every dose category selected in step 2.
+6. Provide the downloaded file to `load_vaccines()` using the `data` argument, together with the `dose` argument listing every dose category in the exact order its columns appear in the table from step 4 (the exported `.xls` file does not include dose names in its header, so column order matters).
 
 
 ### 2.2. Manual download (2023 - present)

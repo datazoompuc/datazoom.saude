@@ -76,3 +76,47 @@ test_that("parse_pni_table() handles empty dataset gracefully", {
   expect_s3_class(res, "tbl_df")
   expect_equal(nrow(res), 0)
 })
+
+test_that("pni_legacy_dose_order() matches header case-insensitively and preserves filter labels and header order", {
+  html <- paste0(
+    "<table><thead><tr>",
+    "<th>Instancia</th><th>Janeiro</th>",
+    "<th>D1</th><th>D2</th><th>D3</th><th>Rev</th><th>R1</th><th>R2</th>",
+    "<th>D1</th><th>D2</th><th>D3</th><th>Rev</th><th>R1</th><th>R2</th>",
+    "</tr></thead></table>"
+  )
+  res <- pni_legacy_dose_order(
+    html = html,
+    dose_labels_raw = c("REV", "D1", "R1", "D2", "R2", "D3"),
+    n_data_cols = 6L * 12L
+  )
+  expect_equal(res, c("D1", "D2", "D3", "REV", "R1", "R2"))
+})
+
+test_that("pni_legacy_dose_order() ignores filter abbreviations absent from header (e.g. REF)", {
+  html <- paste0(
+    "<table><thead><tr>",
+    "<th>Instancia</th>",
+    "<th>D</th><th>DU</th><th>Rev</th><th>DI</th>",
+    "</tr></thead></table>"
+  )
+  res <- pni_legacy_dose_order(
+    html = html,
+    dose_labels_raw = c("D", "DI", "DU", "REF", "REV"),
+    n_data_cols = 4L * 12L
+  )
+  expect_equal(res, c("D", "DU", "REV", "DI"))
+})
+
+test_that("pni_legacy_dose_order() errors on missing header or column count mismatch", {
+  expect_error(
+    pni_legacy_dose_order("<div>no table</div>", c("D1", "D2"), n_data_cols = 24L),
+    "dose column order"
+  )
+
+  html <- "<table><thead><tr><th>D1</th><th>D2</th></tr></thead></table>"
+  expect_error(
+    pni_legacy_dose_order(html, c("D1", "D2", "REV"), n_data_cols = 36L),
+    "mismatch"
+  )
+})
