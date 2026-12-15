@@ -280,10 +280,7 @@ load_vaccines <- function(year,
     dat <- load_pni(year = param$year,
                     state = param$state,
                     strategy = strategy,
-                    product = product,
-                    dose = param$dose,
-                    data = NULL,
-                    language = language)
+                    product = product)
 
   } else if (year >= 2023 && is.null(param$data)) {
 
